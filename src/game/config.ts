@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 export const GRID_SIZE = 12;
-export const SAVE_KEY = "milkopur_kapila_v3";
+export const SAVE_KEY = "milkopur_kapila_v4";
 export const MILK_CYCLE_SEC = 15;
 export const BREED_BASE_SEC = 18;
 export const BREED_BOOST_SEC = 11;
@@ -17,6 +17,8 @@ export const SUNNY_DURATION_SEC = 75;
 export const HEATWAVE_DURATION_SEC = 30;
 export const MAX_CRAFT_QUEUE = 3;
 export const VAN_TRIP_SEC = 4.5;
+export const HELPER_HIRE_COST = 500;
+export const HELPER_UPGRADE_COST = 750;
 
 export interface CropConfig {
   id: CropId;
@@ -659,6 +661,7 @@ export const TEXT: Record<Lang, Record<string, string>> = {
     orders: "Order Board",
     roadside: "Market Stall",
     nursery: "Calf Nursery",
+    helper: "Helper",
     guide: "Guide",
     cancel: "Done",
     reset: "Reset",
@@ -678,6 +681,7 @@ export const TEXT: Record<Lang, Record<string, string>> = {
     orders: "ऑर्डर बोर्ड",
     roadside: "हाट दुकान",
     nursery: "बछड़ा नर्सरी",
+    helper: "सहायक",
     guide: "गाइड",
     cancel: "पूर्ण",
     reset: "रीसेट",

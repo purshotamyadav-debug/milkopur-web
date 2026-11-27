@@ -7,12 +7,14 @@ import {
   collectRoadsideCrate,
   collectVanReward,
   computeMilkOutput,
+  configureHelper,
   createInitialGameState,
   feedAnimal,
   feedCalfStarter,
   fulfillOrder,
   graduateCalf,
   harvestCrop,
+  hireHelper,
   listRoadsideCrate,
   milkAnimal,
   moveBuilding,
@@ -24,6 +26,7 @@ import {
   startBreeding,
   tickSimulation,
   trashOrder,
+  upgradeHelper,
   upgradeStorage,
 } from "./simulation";
 
@@ -232,5 +235,41 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     const bought = buyAnimal(shed2, "hf", newShed.id);
     expect(bought.ok).toBe(true);
     expect(bought.state.animals.some((a) => a.breed === "hf")).toBe(true);
+  });
+
+  it("Hiring Raju Dairy Helper auto-collects ready milk and auto-feeds hungry cattle", () => {
+    let state = createInitialGameState();
+    const hired = hireHelper(state);
+    expect(hired.ok).toBe(true);
+    state = hired.state;
+    expect(state.helper.hired).toBe(true);
+    expect(state.coins).toBe(700);
+
+    // Tick enough seconds for Raju to walk to Shed (4,4), milk Lakshmi, and feed Gauri
+    for (let i = 0; i < 45; i++) {
+      state = tickSimulation(state, 0.25);
+    }
+
+    expect(state.helper.totalMilkedByHelper).toBeGreaterThanOrEqual(1);
+    expect(state.milkLiters).toBeGreaterThan(20);
+    expect(state.helper.totalFedByHelper).toBeGreaterThanOrEqual(1);
+
+    const gauri = state.animals.find((a) => a.id === "ani_1")!;
+    expect(gauri.activeFeed).toBe("milkomore_8000");
+  });
+
+  it("Helper configuration toggles and Lv.2 upgrade work cleanly", () => {
+    let state = hireHelper(createInitialGameState()).state;
+    state = configureHelper(state, {
+      autoMilk: false,
+      preferredFeed: "milkomore_6000",
+    }).state;
+    expect(state.helper.autoMilk).toBe(false);
+    expect(state.helper.preferredFeed).toBe("milkomore_6000");
+
+    state.coins = 1000;
+    const up = upgradeHelper(state);
+    expect(up.ok).toBe(true);
+    expect(up.state.helper.level).toBe(2);
   });
 });

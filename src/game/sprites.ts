@@ -16,6 +16,7 @@ export type SpriteKey =
   | "buffalo_murrah"
   | "calf_spotted"
   | "farmer"
+  | "helper"
   | "milk_van";
 
 const SPRITE_KEYS: SpriteKey[] = [
@@ -36,6 +37,7 @@ const SPRITE_KEYS: SpriteKey[] = [
   "buffalo_murrah",
   "calf_spotted",
   "farmer",
+  "helper",
   "milk_van",
 ];
 

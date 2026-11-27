@@ -45,12 +45,12 @@ export function GuideModal({ onClose }: GuideModalProps) {
             </div>
 
             <div className="card">
-              <strong>4. Creamery, Nursery & Farm Layout</strong>
+              <strong>4. Raju Dairy Helper & Nursery</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Tap the <b>Dairy Creamery</b> to craft Dahi, Lassi, Paneer,
-                Pedha & Ghee, raise <b>★ Champion Calves</b> with{" "}
-                <b>Milkomore Calf Starter</b>, and use <b>✋ Move</b> to
-                rearrange your village!
+                Hire <b>👷 Raju Helper (₹500)</b> to automatically collect ready
+                milk and feed hungry cows &amp; buffaloes across your sheds, and
+                raise <b>★ Champion Calves</b> with{" "}
+                <b>Milkomore Calf Starter</b>!
               </p>
             </div>
           </div>

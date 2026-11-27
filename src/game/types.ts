@@ -185,6 +185,33 @@ export interface FarmerActor {
   actionTimer: number;
 }
 
+export type HelperFeedPreference =
+  | "smart_best"
+  | "chara"
+  | "milkomore_3000"
+  | "milkomore_6000"
+  | "milkomore_8000"
+  | "buffalo_special"
+  | "sheetal_pellet";
+
+export interface HelperActor {
+  hired: boolean;
+  level: 1 | 2;
+  autoMilk: boolean;
+  autoFeed: boolean;
+  preferredFeed: HelperFeedPreference;
+  row: number;
+  col: number;
+  targetRow: number;
+  targetCol: number;
+  targetShedId: string | null;
+  taskKind: "idle" | "milk" | "feed";
+  workCooldownSec: number;
+  statusText: string;
+  totalMilkedByHelper: number;
+  totalFedByHelper: number;
+}
+
 export interface MilkVanActor {
   active: boolean;
   phase: "idle" | "departing" | "arrived_reward";
@@ -241,6 +268,7 @@ export interface GameState {
   flyingIcons: FlyingIcon[];
   particles: Particle[];
   farmer: FarmerActor;
+  helper: HelperActor;
   milkVan: MilkVanActor;
   nextId: number;
   lastSavedAt: number;

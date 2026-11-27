@@ -1,4 +1,4 @@
-import { BUILDINGS, CROPS, TEXT } from "../game/config";
+import { BUILDINGS, CROPS, HELPER_HIRE_COST, TEXT } from "../game/config";
 import type { BuildingType, CropId, GameState } from "../game/types";
 
 export type ModalKind =
@@ -10,6 +10,7 @@ export type ModalKind =
   | "silo"
   | "barn"
   | "nursery"
+  | "helper"
   | "guide"
   | null;
 
@@ -21,7 +22,7 @@ interface BottomDockProps {
   swipeCrop: CropId | null;
   onToggleMoveMode: () => void;
   onCancelMode: () => void;
-  onZoom: (delta: number) => void;
+  onZoom: (deltaZoom: number) => void;
   onOpenModal: (modal: ModalKind) => void;
 }
 
@@ -102,6 +103,17 @@ export function BottomDock({
       </div>
 
       <div className="dock-corner-right">
+        <button
+          type="button"
+          className={`dock-btn ${state.helper.hired ? "active" : ""}`}
+          onClick={() => onOpenModal("helper")}
+        >
+          👷 {t.helper}
+          <span className="badge-dot">
+            {state.helper.hired ? "ON" : `₹${HELPER_HIRE_COST}`}
+          </span>
+        </button>
+
         <button
           type="button"
           className="dock-btn primary"

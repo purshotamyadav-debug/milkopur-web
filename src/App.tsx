@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BottomDock, type ModalKind } from "./components/BottomDock";
 import { GuideModal } from "./components/GuideModal";
+import { HelperModal } from "./components/HelperModal";
 import { NurseryModal } from "./components/NurseryModal";
 import { OrderBoardModal } from "./components/OrderBoardModal";
 import { RadialMenu, type DragToolSpec } from "./components/RadialMenu";
@@ -20,12 +21,14 @@ import {
   collectAllCrafts,
   collectRoadsideCrate,
   collectVanReward,
+  configureHelper,
   feedAnimal,
   feedCalfStarter,
   feedShedFirstHungry,
   fulfillOrder,
   graduateCalf,
   harvestCrop,
+  hireHelper,
   listRoadsideCrate,
   loadGameState,
   milkAnimal,
@@ -45,6 +48,7 @@ import {
   tickSimulation,
   toggleWeather,
   trashOrder,
+  upgradeHelper,
   upgradeShed,
   upgradeStorage,
 } from "./game/simulation";
@@ -72,12 +76,30 @@ export function App() {
   >(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef<GameState>(state);
   const cameraRef = useRef<CameraState>({ offsetX: 0, offsetY: 14, zoom: 1.0 });
+  const stateRef = useRef<GameState>(state);
+
   const dragToolRef = useRef(dragTool);
   dragToolRef.current = dragTool;
 
-  const dragRef = useRef<{
+  const optsRef = useRef({
+    selectedBuildingId,
+    movingBuildingId,
+    moveMode,
+    hoverTile,
+    buildModeType,
+    swipeCrop,
+  });
+  optsRef.current = {
+    selectedBuildingId,
+    movingBuildingId,
+    moveMode,
+    hoverTile,
+    buildModeType,
+    swipeCrop,
+  };
+
+  const panRef = useRef<{
     active: boolean;
     moved: boolean;
     swipeHarvest: boolean;
@@ -135,87 +157,26 @@ export function App() {
     return res;
   }
 
-  // Global window pointer listeners when dragging a radial tool across the farm
+  function screenPointToTile(clientX: number, clientY: number) {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return screenToGrid(
+      clientX - rect.left,
+      clientY - rect.top,
+      cameraRef.current,
+      rect.width,
+      rect.height
+    );
+  }
+
+  // 2.5D Hay Day isometric Canvas 60fps loop
   useEffect(() => {
-    if (!dragTool) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    let lastTileKey = "";
-    const onMove = (e: PointerEvent) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const tile = screenToGrid(
-        px,
-        py,
-        cameraRef.current,
-        rect.width,
-        rect.height
-      );
-      setHoverTile(tile);
-
-      const cur = dragToolRef.current;
-      if (!cur) return;
-      const moved = cur.moved || Math.hypot(e.clientX - cur.x, e.clientY - cur.y) > 8;
-      let nextCombo = cur.combo;
-
-      const key = `${tile.row},${tile.col}`;
-      if (key !== lastTileKey) {
-        lastTileKey = key;
-        const b = stateRef.current.buildings.find(
-          (x) => x.row === tile.row && x.col === tile.col
-        );
-        if (b) {
-          if (cur.kind === "sickle" && b.type === "fodder_plot" && b.cropReady) {
-            const res = applyAction((s) => harvestCrop(s, b.id), true);
-            if (res.ok) {
-              farmAudio.playComboChime(nextCombo++);
-            }
-          } else if (
-            cur.kind === "seed" &&
-            b.type === "fodder_plot" &&
-            !b.cropType
-          ) {
-            const res = applyAction((s) => plantCrop(s, b.id, cur.cropId), true);
-            if (res.ok) {
-              farmAudio.playComboChime(nextCombo++);
-            }
-          } else if (cur.kind === "milk_pail" && b.type === "shed") {
-            const res = applyAction((s) => milkShedAll(s, b.id), true);
-            if (res.ok) {
-              farmAudio.playComboChime(nextCombo++);
-            }
-          } else if (cur.kind === "feed" && b.type === "shed") {
-            const res = applyAction(
-              (s) => feedShedFirstHungry(s, b.id, cur.feedId),
-              true
-            );
-            if (res.ok) {
-              farmAudio.playComboChime(nextCombo++);
-            }
-          }
-        }
-      }
-
-      setDragTool((prev) =>
-        prev ? { ...prev, x: e.clientX, y: e.clientY, moved, combo: nextCombo } : null
-      );
-    };
-
-    const onUp = () => {
-      setDragTool(null);
-    };
-
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-  }, [Boolean(dragTool)]);
-
-  useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
     let uiSyncAccum = 0;
@@ -233,66 +194,115 @@ export function App() {
         setState(next);
       }
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        const targetW = Math.max(1, Math.round(rect.width * dpr));
-        const targetH = Math.max(1, Math.round(rect.height * dpr));
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const cursorObj: DragToolCursor | null = dragToolRef.current
-            ? {
-                x: dragToolRef.current.x - rect.left,
-                y: dragToolRef.current.y - rect.top,
-                emoji: dragToolRef.current.emoji,
-                label: dragToolRef.current.label,
-              }
-            : null;
-          renderWorld(ctx, rect.width, rect.height, next, cameraRef.current, {
-            selectedBuildingId,
-            movingBuildingId,
-            moveMode,
-            hoverTile,
-            buildModeType,
-            swipeCrop,
-            dragTool: cursorObj,
-            timeSec: now / 1000,
-          });
-        }
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.max(1, Math.round(rect.width * dpr));
+      const targetH = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const curTool = dragToolRef.current;
+      const cursorObj: DragToolCursor | null = curTool
+        ? {
+            x: curTool.x - rect.left,
+            y: curTool.y - rect.top,
+            emoji: curTool.emoji,
+            label: curTool.label,
+          }
+        : null;
+
+      renderWorld(ctx, rect.width, rect.height, next, cameraRef.current, {
+        ...optsRef.current,
+        dragTool: cursorObj,
+        timeSec: now / 1000,
+      });
 
       rafId = window.requestAnimationFrame(frame);
     };
 
     rafId = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [
-    selectedBuildingId,
-    movingBuildingId,
-    moveMode,
-    hoverTile,
-    buildModeType,
-    swipeCrop,
-  ]);
+  }, []);
+
+  // Global pointer tracking when dragging a radial tool across the farm
+  useEffect(() => {
+    if (!dragTool) return;
+
+    let lastTileKey = "";
+    const onMove = (e: PointerEvent) => {
+      const tile = screenPointToTile(e.clientX, e.clientY);
+      if (tile) setHoverTile(tile);
+
+      const cur = dragToolRef.current;
+      if (!cur) return;
+      const moved =
+        cur.moved || Math.hypot(e.clientX - cur.x, e.clientY - cur.y) > 8;
+      let nextCombo = cur.combo;
+
+      if (tile) {
+        const key = `${tile.row},${tile.col}`;
+        if (key !== lastTileKey) {
+          lastTileKey = key;
+          const b = stateRef.current.buildings.find(
+            (x) => x.row === tile.row && x.col === tile.col
+          );
+          if (b) {
+            if (cur.kind === "sickle" && b.type === "fodder_plot" && b.cropReady) {
+              const res = applyAction((s) => harvestCrop(s, b.id), true);
+              if (res.ok) farmAudio.playComboChime(nextCombo++);
+            } else if (
+              cur.kind === "seed" &&
+              b.type === "fodder_plot" &&
+              !b.cropType
+            ) {
+              const res = applyAction((s) => plantCrop(s, b.id, cur.cropId), true);
+              if (res.ok) farmAudio.playComboChime(nextCombo++);
+            } else if (cur.kind === "milk_pail" && b.type === "shed") {
+              const res = applyAction((s) => milkShedAll(s, b.id), true);
+              if (res.ok) farmAudio.playComboChime(nextCombo++);
+            } else if (cur.kind === "feed" && b.type === "shed") {
+              const res = applyAction(
+                (s) => feedShedFirstHungry(s, b.id, cur.feedId),
+                true
+              );
+              if (res.ok) farmAudio.playComboChime(nextCombo++);
+            }
+          }
+        }
+      }
+
+      setDragTool((prev) =>
+        prev
+          ? { ...prev, x: e.clientX, y: e.clientY, moved, combo: nextCombo }
+          : null
+      );
+    };
+
+    const onUp = () => {
+      setDragTool(null);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [Boolean(dragTool)]);
 
   function handleTileTap(row: number, col: number) {
     setVisitorOpen(false);
 
-    // 1. Move Mode
     if (moveMode) {
       if (!movingBuildingId) {
         const picked = stateRef.current.buildings.find(
           (b) => b.row === row && b.col === col
         );
-        if (picked) {
-          setMovingBuildingId(picked.id);
-        }
+        if (picked) setMovingBuildingId(picked.id);
       } else {
         const res = applyAction((s) => moveBuilding(s, movingBuildingId, row, col));
         if (res.ok) setMovingBuildingId(null);
@@ -300,14 +310,12 @@ export function App() {
       return;
     }
 
-    // 2. Build Mode
     if (buildModeType) {
       const res = applyAction((s) => placeBuilding(s, buildModeType, row, col));
       if (res.ok) setBuildModeType(null);
       return;
     }
 
-    // 3. Check tap on Milk Van reward at Dairy Center / Road
     if (
       stateRef.current.milkVan.phase === "arrived_reward" &&
       row >= 9 &&
@@ -317,7 +325,20 @@ export function App() {
       return;
     }
 
-    // 4. Check tap on Waiting Farm Visitor
+    // Tap Raju Dairy Helper on the farm
+    const h = stateRef.current.helper;
+    if (
+      h.hired &&
+      Math.abs(row - Math.round(h.row)) <= 0 &&
+      Math.abs(col - Math.round(h.col)) <= 0 &&
+      !stateRef.current.buildings.some((b) => b.row === row && b.col === col)
+    ) {
+      setSelectedBuildingId(null);
+      setActiveModal("helper");
+      return;
+    }
+
+    // Tap Waiting Farm Visitor
     const v = stateRef.current.visitor;
     if (
       v &&
@@ -352,7 +373,6 @@ export function App() {
       return;
     }
 
-    // Direct modal hubs
     if (clicked.type === "feed_depot") {
       setSelectedBuildingId(null);
       setActiveModal("shop");
@@ -384,16 +404,15 @@ export function App() {
       return;
     }
 
-    // Open world-anchored RadialMenu for plots, sheds, creamery, obstacles
     setSelectedBuildingId(clicked.id);
   }
 
   const selectedBuilding =
     state.buildings.find((b) => b.id === selectedBuildingId) ?? null;
 
-  const canvasRect = canvasRef.current?.getBoundingClientRect();
-  const vpW = canvasRect?.width ?? 900;
-  const vpH = canvasRect?.height ?? 760;
+  const rect = canvasRef.current?.getBoundingClientRect();
+  const vpW = rect?.width ?? 900;
+  const vpH = rect?.height ?? 760;
 
   let anchorPos = { x: vpW / 2, y: vpH / 2 };
   if (selectedBuilding) {
@@ -417,23 +436,23 @@ export function App() {
   const shedModalBuilding =
     state.buildings.find((b) => b.id === shedModalId) ?? null;
 
+  function adjustZoom(delta: number) {
+    const nextZoom = Math.min(1.75, Math.max(0.55, cameraRef.current.zoom + delta));
+    cameraRef.current = { ...cameraRef.current, zoom: nextZoom };
+  }
+
   return (
     <div className="game-shell">
       <canvas
         ref={canvasRef}
         className="iso-canvas"
+        onWheel={(e) => {
+          adjustZoom(e.deltaY < 0 ? 0.08 : -0.08);
+        }}
         onPointerDown={(e) => {
-          const canvas = canvasRef.current;
+          const tile = screenPointToTile(e.clientX, e.clientY);
           let startedOnReadyCrop = false;
-          if (canvas && !buildModeType && !moveMode) {
-            const rect = canvas.getBoundingClientRect();
-            const tile = screenToGrid(
-              e.clientX - rect.left,
-              e.clientY - rect.top,
-              cameraRef.current,
-              rect.width,
-              rect.height
-            );
+          if (tile && !buildModeType && !moveMode) {
             const b = stateRef.current.buildings.find(
               (x) => x.row === tile.row && x.col === tile.col
             );
@@ -442,7 +461,7 @@ export function App() {
             }
           }
 
-          dragRef.current = {
+          panRef.current = {
             active: true,
             moved: false,
             swipeHarvest: startedOnReadyCrop,
@@ -455,75 +474,53 @@ export function App() {
           };
         }}
         onPointerMove={(e) => {
-          const canvas = canvasRef.current;
-          if (!canvas) return;
-          const rect = canvas.getBoundingClientRect();
-          const tile = screenToGrid(
-            e.clientX - rect.left,
-            e.clientY - rect.top,
-            cameraRef.current,
-            rect.width,
-            rect.height
-          );
-          setHoverTile(tile);
+          const tile = screenPointToTile(e.clientX, e.clientY);
+          if (tile) setHoverTile(tile);
 
-          if (!dragRef.current.active) return;
-          const dx = e.clientX - dragRef.current.startX;
-          const dy = e.clientY - dragRef.current.startY;
-          if (Math.hypot(dx, dy) < 6) return;
+          if (!panRef.current.active) return;
+          const dx = e.clientX - panRef.current.startX;
+          const dy = e.clientY - panRef.current.startY;
+          if (Math.hypot(dx, dy) > 8) {
+            panRef.current.moved = true;
+          }
 
-          const key = `${tile.row},${tile.col}`;
-          if (swipeCrop || dragRef.current.swipeHarvest) {
-            if (key !== dragRef.current.lastSwipeTileKey) {
-              dragRef.current.lastSwipeTileKey = key;
-              dragRef.current.moved = true;
+          if (tile && (swipeCrop || panRef.current.swipeHarvest)) {
+            const key = `${tile.row},${tile.col}`;
+            if (key !== panRef.current.lastSwipeTileKey) {
+              panRef.current.lastSwipeTileKey = key;
               const b = stateRef.current.buildings.find(
                 (x) => x.row === tile.row && x.col === tile.col
               );
               if (b && b.type === "fodder_plot") {
-                if (dragRef.current.swipeHarvest && b.cropReady) {
+                if (panRef.current.swipeHarvest && b.cropReady) {
                   const res = applyAction((s) => harvestCrop(s, b.id), true);
-                  if (res.ok) farmAudio.playComboChime(dragRef.current.combo++);
+                  if (res.ok)
+                    farmAudio.playComboChime(panRef.current.combo++);
                 } else if (swipeCrop && !b.cropType) {
-                  const res = applyAction((s) => plantCrop(s, b.id, swipeCrop), true);
-                  if (res.ok) farmAudio.playComboChime(dragRef.current.combo++);
+                  const res = applyAction(
+                    (s) => plantCrop(s, b.id, swipeCrop),
+                    true
+                  );
+                  if (res.ok)
+                    farmAudio.playComboChime(panRef.current.combo++);
                 }
               }
             }
-            return;
+          } else if (panRef.current.moved) {
+            cameraRef.current = {
+              ...cameraRef.current,
+              offsetX: Math.max(-420, Math.min(420, panRef.current.origOffsetX + dx)),
+              offsetY: Math.max(-280, Math.min(340, panRef.current.origOffsetY + dy)),
+            };
           }
-
-          dragRef.current.moved = true;
-          cameraRef.current.offsetX = Math.max(
-            -420,
-            Math.min(420, dragRef.current.origOffsetX + dx)
-          );
-          cameraRef.current.offsetY = Math.max(
-            -280,
-            Math.min(280, dragRef.current.origOffsetY + dy)
-          );
         }}
         onPointerUp={(e) => {
-          const wasDrag = dragRef.current.moved;
-          dragRef.current.active = false;
-          dragRef.current.swipeHarvest = false;
+          const wasDrag = panRef.current.moved;
+          panRef.current.active = false;
+          panRef.current.swipeHarvest = false;
           if (wasDrag) return;
-          const canvas = canvasRef.current;
-          if (!canvas) return;
-          const rect = canvas.getBoundingClientRect();
-          const tile = screenToGrid(
-            e.clientX - rect.left,
-            e.clientY - rect.top,
-            cameraRef.current,
-            rect.width,
-            rect.height
-          );
-          handleTileTap(tile.row, tile.col);
-        }}
-        onWheel={(e) => {
-          const nextZoom =
-            cameraRef.current.zoom + (e.deltaY < 0 ? 0.08 : -0.08);
-          cameraRef.current.zoom = Math.max(0.65, Math.min(1.55, nextZoom));
+          const tile = screenPointToTile(e.clientX, e.clientY);
+          if (tile) handleTileTap(tile.row, tile.col);
         }}
       />
 
@@ -571,6 +568,7 @@ export function App() {
           setMoveMode(false);
           setMovingBuildingId(null);
           setSwipeCrop(null);
+          cameraRef.current = { offsetX: 0, offsetY: 14, zoom: 1.0 };
           setToast("Milkopur reset to starter village!");
         }}
       />
@@ -591,7 +589,13 @@ export function App() {
             setVisitorOpen(false);
           }}
           onStartDragTool={(tool, clientX, clientY) => {
-            setDragTool({ ...tool, x: clientX, y: clientY, moved: false, combo: 0 });
+            setDragTool({
+              ...tool,
+              x: clientX,
+              y: clientY,
+              moved: false,
+              combo: 0,
+            });
           }}
           onPlantPlot={(pid, cid) => {
             const res = applyAction((s) => plantCrop(s, pid, cid));
@@ -643,12 +647,7 @@ export function App() {
           setMovingBuildingId(null);
           setSwipeCrop(null);
         }}
-        onZoom={(delta) => {
-          cameraRef.current.zoom = Math.max(
-            0.65,
-            Math.min(1.55, cameraRef.current.zoom + delta)
-          );
-        }}
+        onZoom={(deltaZoom) => adjustZoom(deltaZoom)}
         onOpenModal={(m) => setActiveModal(m)}
       />
 
@@ -664,6 +663,16 @@ export function App() {
           onMilkAnimal={(aid) => applyAction((s) => milkAnimal(s, aid))}
           onBuyCattleOpen={() => setActiveModal("cattle")}
           onUpgradeShed={(sid) => applyAction((s) => upgradeShed(s, sid))}
+        />
+      )}
+
+      {activeModal === "helper" && (
+        <HelperModal
+          state={state}
+          onClose={() => setActiveModal(null)}
+          onHire={() => applyAction((s) => hireHelper(s))}
+          onUpgrade={() => applyAction((s) => upgradeHelper(s))}
+          onConfigure={(patch) => applyAction((s) => configureHelper(s, patch))}
         />
       )}
 

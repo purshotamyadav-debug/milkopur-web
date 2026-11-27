@@ -751,6 +751,31 @@ function drawFarmer(
   drawSpriteAnchored(ctx, "farmer", fx, fy, 30 * z);
 }
 
+function drawHelper(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  camera: CameraState,
+  w: number,
+  h: number,
+  t: number
+) {
+  const hp = state.helper;
+  if (!hp.hired) return;
+  const { x, y } = gridToScreen(hp.row, hp.col, camera, w, h);
+  const z = camera.zoom;
+  const isMoving = Math.hypot(hp.targetRow - hp.row, hp.targetCol - hp.col) > 0.15;
+  const walkBob =
+    Math.abs(Math.sin(t * 7.5 + 1.1)) * (isMoving ? 3.5 * z : 1.0 * z);
+  const hx = x;
+  const hy = y + TILE_H * z * 0.72 - walkBob;
+
+  drawGroundShadow(ctx, hx, y + TILE_H * z * 0.72, 11 * z, 5 * z, 0.25);
+  drawSpriteAnchored(ctx, "helper", hx, hy, 31 * z);
+
+  const label = hp.level >= 2 ? `👷⚡ ${hp.statusText}` : `👷 ${hp.statusText}`;
+  drawSign(ctx, hx, hy - 34 * z, label, "#E6F2FF", "#1D56B8");
+}
+
 function drawVisitor(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -936,11 +961,13 @@ export function renderWorld(
     drawDecorTree(ctx, tp.x, tp.y + th * 0.5, camera.zoom * 0.9, opts.timeSec, seed);
   }
 
-  // Depth sort buildings + farmer + visitor
+  // Depth sort buildings + farmer + helper + visitor
   const sorted = [...state.buildings].sort((a, b) => a.row + a.col - (b.row + b.col));
   const farmerDepth = state.farmer.row + state.farmer.col;
+  const helperDepth = state.helper.hired ? state.helper.row + state.helper.col : 999;
   const visitorDepth = state.visitor ? state.visitor.row + state.visitor.col : 999;
   let farmerDrawn = false;
+  let helperDrawn = false;
   let visitorDrawn = false;
 
   for (const b of sorted) {
@@ -949,6 +976,10 @@ export function renderWorld(
       drawFarmer(ctx, state, camera, width, height, opts.timeSec);
       farmerDrawn = true;
     }
+    if (!helperDrawn && state.helper.hired && helperDepth < bd) {
+      drawHelper(ctx, state, camera, width, height, opts.timeSec);
+      helperDrawn = true;
+    }
     if (!visitorDrawn && state.visitor && visitorDepth < bd) {
       drawVisitor(ctx, state, camera, width, height, opts.timeSec);
       visitorDrawn = true;
@@ -956,6 +987,9 @@ export function renderWorld(
     drawBuilding(ctx, b, state, camera, width, height, opts);
   }
   if (!farmerDrawn) drawFarmer(ctx, state, camera, width, height, opts.timeSec);
+  if (!helperDrawn && state.helper.hired) {
+    drawHelper(ctx, state, camera, width, height, opts.timeSec);
+  }
   if (!visitorDrawn && state.visitor) {
     drawVisitor(ctx, state, camera, width, height, opts.timeSec);
   }

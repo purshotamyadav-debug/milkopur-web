@@ -10,6 +10,8 @@ import {
   FEEDS,
   GRID_SIZE,
   HEATWAVE_DURATION_SEC,
+  HELPER_HIRE_COST,
+  HELPER_UPGRADE_COST,
   MAX_CRAFT_QUEUE,
   MILK_CYCLE_SEC,
   SAVE_KEY,
@@ -32,6 +34,7 @@ import type {
   FloatingPopup,
   FlyingIcon,
   GameState,
+  HelperActor,
   Particle,
   RoadsideCrate,
   RoadsidePriceTier,
@@ -174,6 +177,7 @@ function cloneState(s: GameState): GameState {
     flyingIcons: s.flyingIcons.map((f) => ({ ...f })),
     particles: s.particles.map((p) => ({ ...p })),
     farmer: { ...s.farmer },
+    helper: { ...s.helper },
     milkVan: { ...s.milkVan },
   };
 }
@@ -490,7 +494,7 @@ function mkStatic(
 export function createInitialGameState(): GameState {
   const now = Date.now();
   return {
-    version: 3,
+    version: 4,
     coins: 1200,
     xp: 20,
     level: 1,
@@ -650,6 +654,23 @@ export function createInitialGameState(): GameState {
       actionLabel: "",
       actionTimer: 0,
     },
+    helper: {
+      hired: false,
+      level: 1,
+      autoMilk: true,
+      autoFeed: true,
+      preferredFeed: "smart_best",
+      row: 2.2,
+      col: 5.5,
+      targetRow: 2.2,
+      targetCol: 5.5,
+      targetShedId: null,
+      taskKind: "idle",
+      workCooldownSec: 0,
+      statusText: "Not hired yet",
+      totalMilkedByHelper: 0,
+      totalFedByHelper: 0,
+    },
     milkVan: {
       active: false,
       phase: "idle",
@@ -669,7 +690,7 @@ export function loadGameState(): GameState {
     const parsed = JSON.parse(raw) as Partial<GameState>;
     if (
       !parsed ||
-      parsed.version !== 3 ||
+      parsed.version !== 4 ||
       !Array.isArray(parsed.buildings) ||
       !Array.isArray(parsed.animals)
     ) {
@@ -688,6 +709,7 @@ export function loadGameState(): GameState {
       roadsideCrates: parsed.roadsideCrates ?? base.roadsideCrates,
       stats: { ...base.stats, ...(parsed.stats ?? {}) },
       farmer: parsed.farmer ?? base.farmer,
+      helper: { ...base.helper, ...(parsed.helper ?? {}) },
       milkVan: parsed.milkVan ?? base.milkVan,
       popups: [],
       flyingIcons: [],
@@ -898,6 +920,167 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
   if (s.farmer.actionTimer > 0) {
     s.farmer.actionTimer = Math.max(0, s.farmer.actionTimer - dt);
     if (s.farmer.actionTimer === 0) s.farmer.actionLabel = "";
+  }
+
+  // Automated Dairy Helper (Raju) AI
+  if (s.helper.hired) {
+    s.helper.workCooldownSec = Math.max(0, s.helper.workCooldownSec - dt);
+    const speed = s.helper.level >= 2 ? 5.2 : 3.2;
+    const cooldownReset = s.helper.level >= 2 ? 1.1 : 2.2;
+
+    const hdx = s.helper.targetRow - s.helper.row;
+    const hdy = s.helper.targetCol - s.helper.col;
+    const hdist = Math.hypot(hdx, hdy);
+    if (hdist > 0.12) {
+      const step = Math.min(hdist, dt * speed);
+      s.helper.row += (hdx / hdist) * step;
+      s.helper.col += (hdy / hdist) * step;
+    } else {
+      s.helper.row = s.helper.targetRow;
+      s.helper.col = s.helper.targetCol;
+
+      if (s.helper.workCooldownSec <= 0) {
+        if (s.helper.taskKind === "milk" && s.helper.targetShedId) {
+          const targetAnimal = s.animals.find(
+            (a) => a.shedId === s.helper.targetShedId && a.milkReady
+          );
+          if (targetAnimal) {
+            const oldTotal = s.milkLiters;
+            const addLiters = targetAnimal.pendingLiters;
+            const newTotal = Number((oldTotal + addLiters).toFixed(1));
+            const weightedFat =
+              newTotal > 0
+                ? (oldTotal * s.milkAvgFat + addLiters * targetAnimal.pendingFat) /
+                  newTotal
+                : 0;
+
+            s.milkLiters = newTotal;
+            s.milkAvgFat = Number(weightedFat.toFixed(1));
+            s.stats.totalMilked += 1;
+            s.helper.totalMilkedByHelper += 1;
+            if (targetAnimal.sheetalCyclesLeft > 0) {
+              targetAnimal.sheetalCyclesLeft = Math.max(
+                0,
+                targetAnimal.sheetalCyclesLeft - 1
+              );
+            }
+            addXp(s, Math.round(addLiters));
+            const shed = s.buildings.find((b) => b.id === targetAnimal.shedId);
+            if (shed) {
+              pushPopup(
+                s,
+                shed.row,
+                shed.col,
+                `👷 Raju +${addLiters}L!`,
+                "#FFF9EE"
+              );
+              pushFlyingIcon(s, shed.row, shed.col, "milk", "🥛");
+              pushParticles(s, shed.row, shed.col, "milk", "#FFF9EE", 6);
+            }
+            targetAnimal.milkReady = false;
+            targetAnimal.milkProgress = 0;
+            targetAnimal.activeFeed = null;
+            targetAnimal.pendingLiters = 0;
+            targetAnimal.pendingFat = 0;
+            targetAnimal.hunger = 25;
+            targetAnimal.bounceTimer = 0.7;
+            s.helper.workCooldownSec = cooldownReset;
+          }
+          s.helper.taskKind = "idle";
+          s.helper.targetShedId = null;
+          s.helper.statusText = "Ready";
+        } else if (s.helper.taskKind === "feed" && s.helper.targetShedId) {
+          const hungry = s.animals.find(
+            (a) =>
+              a.shedId === s.helper.targetShedId &&
+              !a.activeFeed &&
+              !a.milkReady
+          );
+          const chosenFeed = hungry ? pickHelperFeed(s, hungry) : null;
+          if (hungry && chosenFeed) {
+            const shed = s.buildings.find((b) => b.id === hungry.shedId);
+            const feed = FEEDS[chosenFeed];
+            s.feeds[chosenFeed] -= 1;
+            hungry.hunger = 100;
+            hungry.health = Math.min(100, hungry.health + feed.healthAdd);
+            hungry.happiness = Math.min(
+              100,
+              hungry.happiness + feed.happinessAdd
+            );
+            hungry.activeFeed = chosenFeed;
+            hungry.milkProgress = 0;
+            hungry.lastFedAt = Date.now();
+            hungry.bounceTimer = 0.7;
+            if (chosenFeed !== "chara") {
+              s.stats.totalMilkomoreFed += 1;
+            }
+            if (feed.heatShieldCycles) {
+              hungry.sheetalCyclesLeft = Math.max(
+                hungry.sheetalCyclesLeft,
+                feed.heatShieldCycles
+              );
+            }
+            const nearbyNeem = shed
+              ? hasNearbyNeem(s, shed.row, shed.col)
+              : false;
+            const out = computeMilkOutput(hungry, chosenFeed, s.weather, nearbyNeem);
+            hungry.pendingLiters = out.liters;
+            hungry.pendingFat = out.fat;
+            s.helper.totalFedByHelper += 1;
+            if (shed) {
+              pushPopup(
+                s,
+                shed.row,
+                shed.col,
+                `👷 Raju fed ${feed.shortName}`,
+                "#F2C14E"
+              );
+              pushParticles(s, shed.row, shed.col, "sparkle", feed.color, 6);
+            }
+            s.helper.workCooldownSec = cooldownReset;
+          }
+          s.helper.taskKind = "idle";
+          s.helper.targetShedId = null;
+          s.helper.statusText = "Ready";
+        } else {
+          // Pick next chore: Milk ready cattle first, then feed hungry cattle
+          let assigned = false;
+          if (s.helper.autoMilk) {
+            const readyAni = s.animals.find((a) => a.milkReady);
+            if (readyAni) {
+              const shed = s.buildings.find((b) => b.id === readyAni.shedId);
+              if (shed) {
+                s.helper.taskKind = "milk";
+                s.helper.targetShedId = shed.id;
+                s.helper.targetRow = shed.row;
+                s.helper.targetCol = shed.col;
+                s.helper.statusText = `Milking ${readyAni.name}`;
+                assigned = true;
+              }
+            }
+          }
+          if (!assigned && s.helper.autoFeed) {
+            const hungryAni = s.animals.find(
+              (a) => !a.activeFeed && !a.milkReady && pickHelperFeed(s, a) !== null
+            );
+            if (hungryAni) {
+              const shed = s.buildings.find((b) => b.id === hungryAni.shedId);
+              if (shed) {
+                s.helper.taskKind = "feed";
+                s.helper.targetShedId = shed.id;
+                s.helper.targetRow = shed.row;
+                s.helper.targetCol = shed.col;
+                s.helper.statusText = `Feeding ${hungryAni.name}`;
+                assigned = true;
+              }
+            }
+          }
+          if (!assigned) {
+            s.helper.statusText = "Ready (Idle)";
+          }
+        }
+      }
+    }
   }
 
   // Milk Van trip -> Return with reward!
@@ -1980,6 +2163,101 @@ export function graduateCalf(
   );
   pushParticles(s, shed.row, shed.col, "sparkle", "#FFD166", 12);
   return { state: s, ok: true, sound: leveledUp ? "levelup" : "calf" };
+}
+
+export function pickHelperFeed(state: GameState, animal: Animal): FeedId | null {
+  const pref = state.helper.preferredFeed;
+  if (pref === "smart_best") {
+    if (
+      state.weather === "heatwave" &&
+      animal.sheetalCyclesLeft === 0 &&
+      state.feeds.sheetal_pellet > 0
+    ) {
+      return "sheetal_pellet";
+    }
+    if (animal.breed === "murrah" && state.feeds.buffalo_special > 0) {
+      return "buffalo_special";
+    }
+    const order: FeedId[] = [
+      "milkomore_8000",
+      "milkomore_6000",
+      "milkomore_3000",
+      "chara",
+    ];
+    for (const fid of order) {
+      if ((state.feeds[fid] ?? 0) > 0) return fid;
+    }
+    return null;
+  }
+  if ((state.feeds[pref] ?? 0) > 0) return pref;
+  if ((state.feeds.chara ?? 0) > 0) return "chara";
+  return null;
+}
+
+export function hireHelper(prev: GameState): ActionResult {
+  if (prev.helper.hired) {
+    return { state: prev, ok: false, message: "Raju is already working on your farm!" };
+  }
+  if (prev.coins < HELPER_HIRE_COST) {
+    return {
+      state: prev,
+      ok: false,
+      message: `Need ₹${HELPER_HIRE_COST} to hire Raju!`,
+    };
+  }
+  const s = cloneState(prev);
+  s.coins -= HELPER_HIRE_COST;
+  s.helper = {
+    ...s.helper,
+    hired: true,
+    level: 1,
+    row: 2.2,
+    col: 5.5,
+    targetRow: 2.2,
+    targetCol: 5.5,
+    taskKind: "idle",
+    workCooldownSec: 0,
+    statusText: "Ready",
+  };
+  const leveledUp = addXp(s, 35);
+  pushPopup(s, 2.2, 5.5, "👷 Raju Hired!", "#FFD166");
+  pushParticles(s, 2.2, 5.5, "sparkle", "#1D56B8", 10);
+  return { state: s, ok: true, sound: leveledUp ? "levelup" : "calf" };
+}
+
+export function upgradeHelper(prev: GameState): ActionResult {
+  if (!prev.helper.hired) {
+    return { state: prev, ok: false, message: "Hire Raju first!" };
+  }
+  if (prev.helper.level >= 2) {
+    return { state: prev, ok: false, message: "Raju is already Max Level!" };
+  }
+  if (prev.coins < HELPER_UPGRADE_COST) {
+    return {
+      state: prev,
+      ok: false,
+      message: `Need ₹${HELPER_UPGRADE_COST} to upgrade Raju!`,
+    };
+  }
+  const s = cloneState(prev);
+  s.coins -= HELPER_UPGRADE_COST;
+  s.helper.level = 2;
+  const leveledUp = addXp(s, 50);
+  pushPopup(s, s.helper.row, s.helper.col, "⚡ Raju Lv.2 (2× Speed)!", "#FFD166");
+  pushParticles(s, s.helper.row, s.helper.col, "sparkle", "#FFD166", 10);
+  return { state: s, ok: true, sound: leveledUp ? "levelup" : "build" };
+}
+
+export function configureHelper(
+  prev: GameState,
+  patch: Partial<Pick<HelperActor, "autoMilk" | "autoFeed" | "preferredFeed">>
+): ActionResult {
+  const s = cloneState(prev);
+  s.helper = {
+    ...s.helper,
+    ...patch,
+  };
+  return { state: s, ok: true };
 }
 
 export function toggleWeather(prev: GameState): GameState {
