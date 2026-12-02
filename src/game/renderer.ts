@@ -560,11 +560,111 @@ function drawBuilding(
 
       const shopTitle =
         b.level >= 3
-          ? "★ Kapila Flagship Lv.3"
+          ? "KAPILA MILKOMORE ★ Lv.3"
           : b.level === 2
-            ? "Kapila Kendra Lv.2"
-            : "Kapila Milkomore";
-      drawSign(ctx, x, y - 54 * z, shopTitle, "#1D56B8", "#FFD166");
+            ? "KAPILA MILKOMORE · Lv.2"
+            : "KAPILA MILKOMORE";
+      const shopSub = "पशु आहार · दूध बहेगा, मुनाफ़ा बढ़ेगा";
+
+      // Measure text width so banner never clips at default (0.68x) or zoomed views
+      const titlePx = Math.max(11, Math.round(13 * z));
+      const subPx = Math.max(8, Math.round(9.5 * z));
+      ctx.save();
+      ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      const titleW = ctx.measureText(shopTitle).width;
+      ctx.font = `700 ${subPx}px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif`;
+      const subW = ctx.measureText(shopSub).width;
+
+      const bannerH = Math.max(36 * z, 32);
+      const badgeSize = Math.round(bannerH * 0.68);
+      const bannerW = Math.max(138 * z, 126, Math.ceil(Math.max(titleW, subW) + badgeSize + 18));
+      const bannerCx = x + 6 * z;
+      const bx = bannerCx - bannerW / 2;
+      const by = y - 68 * z - bannerH / 2;
+
+      // Support posts mounted onto the shop roof
+      ctx.strokeStyle = "#4A2C14";
+      ctx.lineWidth = Math.max(2.5, 4 * z);
+      ctx.beginPath();
+      ctx.moveTo(bannerCx - bannerW * 0.28, by + bannerH - 2);
+      ctx.lineTo(bannerCx - bannerW * 0.28, by + bannerH + Math.max(16 * z, 12));
+      ctx.moveTo(bannerCx + bannerW * 0.28, by + bannerH - 2);
+      ctx.lineTo(bannerCx + bannerW * 0.28, by + bannerH + Math.max(16 * z, 12));
+      ctx.stroke();
+
+      // Drop shadow
+      ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.beginPath();
+      ctx.roundRect(bx + 2, by + 3, bannerW, bannerH, 8);
+      ctx.fill();
+
+      // Royal-blue billboard background
+      const grad = ctx.createLinearGradient(bx, by, bx, by + bannerH);
+      grad.addColorStop(0, "#1E5EC8");
+      grad.addColorStop(1, "#0F357A");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bannerW, bannerH, 8);
+      ctx.fill();
+
+      // Crimson accent strip along bottom of banner
+      const stripH = Math.max(4, Math.round(bannerH * 0.14));
+      ctx.fillStyle = "#C93B2B";
+      ctx.beginPath();
+      ctx.roundRect(bx + 2, by + bannerH - stripH - 1, bannerW - 4, stripH, [0, 0, 6, 6]);
+      ctx.fill();
+
+      // Golden border
+      ctx.strokeStyle = "#FFD166";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bannerW, bannerH, 8);
+      ctx.stroke();
+
+      // Three warm shop lights along the top edge
+      for (const lx of [bx + bannerW * 0.2, bx + bannerW * 0.5, bx + bannerW * 0.8]) {
+        ctx.fillStyle = "#4A2C14";
+        ctx.fillRect(lx - 2, by - 4, 4, 4);
+        ctx.fillStyle = "#FFE58F";
+        ctx.beginPath();
+        ctx.arc(lx, by - 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Circular golden badge with official Kapila logo on the left
+      const logoCx = bx + 9 + badgeSize / 2;
+      const logoCy = by + (bannerH - stripH) / 2;
+      ctx.fillStyle = "#FFF7DC";
+      ctx.beginPath();
+      ctx.arc(logoCx, logoCy, badgeSize / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#FFD166";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const logo = spriteAtlas.get("kapila_logo");
+      if (logo && logo.complete && logo.naturalWidth > 0) {
+        const inner = badgeSize * 0.82;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(logoCx, logoCy, (badgeSize / 2) - 1.5, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(logo, logoCx - inner / 2, logoCy - inner / 2, inner, inner);
+        ctx.restore();
+      }
+
+      // Brand title & Hindi tagline
+      const textCx = logoCx + badgeSize / 2 + (bx + bannerW - (logoCx + badgeSize / 2)) / 2;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `900 ${titlePx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      ctx.fillStyle = "#FFD166";
+      ctx.fillText(shopTitle, textCx, by + (bannerH - stripH) * 0.36);
+
+      ctx.font = `700 ${subPx}px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif`;
+      ctx.fillStyle = "#FFF8E7";
+      ctx.fillText(shopSub, textCx, by + (bannerH - stripH) * 0.72);
+      ctx.restore();
       break;
     }
 
