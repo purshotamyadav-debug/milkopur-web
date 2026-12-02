@@ -1374,34 +1374,47 @@ function drawMilkVan(
   h: number,
   t: number
 ) {
-  const vanRow = GRID_SIZE + 0.75;
+  const vanRow = GRID_SIZE + 0.45;
   const vanCol =
     state.milkVan.phase === "departing"
-      ? 18.2 - state.milkVan.progress * 21
+      ? 18.2 + state.milkVan.progress * 14
       : 18.2;
   const { x, y } = gridToScreen(vanRow, vanCol, camera, w, h);
   const z = camera.zoom;
-  const vy = y + 26 * z;
+  const vy = y + 8 * z;
 
   if (state.milkVan.phase === "departing") {
     for (let i = 0; i < 3; i++) {
       const p = (t * 4 + i * 0.35) % 1;
       ctx.fillStyle = `rgba(240, 240, 240, ${(1 - p) * 0.6})`;
       ctx.beginPath();
-      ctx.arc(x + 28 * z + p * 18 * z, vy - (8 + p * 14) * z, (3 + p * 4) * z, 0, Math.PI * 2);
+      ctx.arc(x - 28 * z - p * 16 * z, vy - (22 + p * 12) * z, (3 + p * 4) * z, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  drawGroundShadow(ctx, x, vy - 2 * z, 32 * z, 15 * z, 0.25);
-  drawSpriteAnchored(ctx, "milk_van", x, vy, 86 * z);
-  drawSign(ctx, x, vy - 50 * z, "KAPILA MILKOMORE VAN", "#1D56B8", "#FFD166");
+  ctx.save();
+  ctx.translate(x - 4 * z, vy - 10 * z);
+  ctx.rotate(Math.atan2(TILE_H, TILE_W));
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 34 * z, 11 * z, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(x, 0);
+  ctx.scale(-1, 1);
+  drawSpriteAnchored(ctx, "milk_van", 0, vy, 76 * z);
+  ctx.restore();
+
+  drawSign(ctx, x, vy - 56 * z, "KAPILA MILKOMORE VAN", "#1D56B8", "#FFD166");
 
   if (state.milkVan.phase === "arrived_reward") {
     drawBadgePill(
       ctx,
       x,
-      vy - 72 * z,
+      vy - 78 * z,
       `🪙 Tap Van +₹${state.milkVan.pendingRewardCoins}`,
       "#FFD166",
       "#3E2416",
