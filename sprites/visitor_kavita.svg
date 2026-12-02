@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="220" viewBox="0 0 120 220">
+  <defs>
+    <linearGradient id="skinK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8A26E"/>
+      <stop offset="100%" stop-color="#C97946"/>
+    </linearGradient>
+    <linearGradient id="hairK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D1E1A"/>
+      <stop offset="100%" stop-color="#170E0C"/>
+    </linearGradient>
+    <linearGradient id="sareeK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EB4888"/>
+      <stop offset="55%" stop-color="#C92967"/>
+      <stop offset="100%" stop-color="#9B184B"/>
+    </linearGradient>
+    <linearGradient id="blouseK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD15C"/>
+      <stop offset="100%" stop-color="#D99B1E"/>
+    </linearGradient>
+    <linearGradient id="steelK" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9CA8B5"/>
+      <stop offset="45%" stop-color="#F1F6FB"/>
+      <stop offset="100%" stop-color="#768491"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Braided hair flowing behind right shoulder -->
+  <path d="M40 48 C34 62, 33 82, 36 98 C39 102, 43 99, 43 93 C42 78, 43 60, 47 48 Z" fill="url(#hairK)" stroke="#4B2512" stroke-width="2.2"/>
+  <circle cx="38" cy="100" r="3" fill="#FFD15C" stroke="#4B2512" stroke-width="1.4"/>
+
+  <!-- Right arm slightly out -->
+  <path d="M39 73 C31 82, 29 98, 32 112 L39 111 C38 99, 40 87, 45 79 Z" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.4"/>
+  <!-- Gold bangles on right wrist -->
+  <rect x="30" y="102" width="10" height="4" rx="2" fill="#FFD15C" stroke="#4B2512" stroke-width="1.4"/>
+  <ellipse cx="35" cy="115" rx="5" ry="6" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.2"/>
+
+  <!-- Feet & sandals -->
+  <path d="M40 198 Q48 194 54 200 L53 209 Q44 212 36 207 Q35 201 40 198 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M66 198 Q74 194 80 200 L79 209 Q70 212 62 207 Q61 201 66 198 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.4"/>
+  <rect x="44" y="185" width="9" height="16" rx="4" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.2"/>
+  <rect x="67" y="185" width="9" height="16" rx="4" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.2"/>
+
+  <!-- Pleated Saree Skirt -->
+  <path d="M41 112 L79 112 L86 192 Q60 197 34 191 Z" fill="url(#sareeK)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Golden zari bottom saree border -->
+  <path d="M34 182 Q60 187 86 183 L86 192 Q60 197 34 191 Z" fill="#F5C542" stroke="#4B2512" stroke-width="2.2"/>
+  <!-- Vertical saree pleats -->
+  <path d="M55 116 L52 184 M61 116 L60 184 M67 116 L68 184" stroke="#88133F" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Blouse torso + short sleeves -->
+  <path d="M42 66 Q60 62 78 66 L80 110 Q60 114 40 110 Z" fill="url(#blouseK)" stroke="#4B2512" stroke-width="2.5"/>
+  <path d="M36 69 L46 65 L45 84 L34 81 Z" fill="url(#blouseK)" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M74 65 L84 69 L86 81 L75 84 Z" fill="url(#blouseK)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Saree Pallu draped diagonally across torso & left shoulder -->
+  <path d="M40 112 C45 92, 57 74, 73 65 L80 68 C78 90, 79 112, 75 130 Q58 134 40 112 Z" fill="url(#sareeK)" stroke="#4B2512" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M42 110 C48 91, 59 75, 74 66" fill="none" stroke="#F5C542" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Left arm cradling gleaming steel milk lota -->
+  <path d="M81 79 C91 86, 94 102, 87 112 L79 109 C83 101, 82 91, 75 86 Z" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.4"/>
+  <rect x="77" y="103" width="10" height="4" rx="2" fill="#FFD15C" stroke="#4B2512" stroke-width="1.4"/>
+
+  <!-- Gleaming Steel Milk Pot (Lota) -->
+  <ellipse cx="83" cy="126" rx="13" ry="12" fill="url(#steelK)" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M75 112 L91 112 L88 117 L78 117 Z" fill="#DCE6F0" stroke="#4B2512" stroke-width="2"/>
+  <ellipse cx="83" cy="111" rx="9" ry="2.8" fill="#EEF4FA" stroke="#4B2512" stroke-width="2"/>
+  <ellipse cx="79" cy="124" rx="3" ry="5" fill="#FFFFFF" opacity="0.6"/>
+
+  <!-- Neck & Gold Necklace -->
+  <rect x="53" y="51" width="14" height="14" rx="5" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.3"/>
+  <path d="M51 64 Q60 72 69 64" fill="none" stroke="#F5C542" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Earrings -->
+  <circle cx="38" cy="43" r="3" fill="#FFD15C" stroke="#4B2512" stroke-width="1.5"/>
+  <circle cx="81" cy="43" r="3" fill="#FFD15C" stroke="#4B2512" stroke-width="1.5"/>
+
+  <!-- Head -->
+  <ellipse cx="60" cy="35" rx="20" ry="21" fill="url(#skinK)" stroke="#4B2512" stroke-width="2.8"/>
+
+  <!-- Glossy Dark Hair & center part -->
+  <path d="M39 33 C38 14, 50 8, 60 9 C70 8, 82 14, 81 33 C76 23, 66 20, 60 22 C54 20, 44 23, 39 33 Z" fill="url(#hairK)" stroke="#4B2512" stroke-width="2.6"/>
+
+  <!-- Eyebrows -->
+  <path d="M47 28 Q51 25.5 55 28" fill="none" stroke="#2D1E1A" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M65 28 Q69 25.5 73 28" fill="none" stroke="#2D1E1A" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Tiny red bindi -->
+  <circle cx="60" cy="27" r="2" fill="#D92638"/>
+
+  <!-- Expressive Eyes -->
+  <ellipse cx="51" cy="34" rx="3.4" ry="4" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="51.6" cy="34.4" r="2.2" fill="#2A140B"/>
+  <circle cx="52.4" cy="33.2" r="0.9" fill="#FFFFFF"/>
+
+  <ellipse cx="69" cy="34" rx="3.4" ry="4" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="69.6" cy="34.4" r="2.2" fill="#2A140B"/>
+  <circle cx="70.4" cy="33.2" r="0.9" fill="#FFFFFF"/>
+
+  <!-- Warm blush & smile -->
+  <ellipse cx="46" cy="40" rx="3.8" ry="2" fill="#E06666" opacity="0.45"/>
+  <ellipse cx="74" cy="40" rx="3.8" ry="2" fill="#E06666" opacity="0.45"/>
+  <path d="M59 34 Q62 39 58.5 41" fill="none" stroke="#8C4823" stroke-width="2" stroke-linecap="round"/>
+  <path d="M53 45 Q60 51 67 45" fill="none" stroke="#4B2512" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
