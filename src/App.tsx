@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { AmbassadorModal } from "./components/AmbassadorModal";
 import { BottomDock, type ModalKind } from "./components/BottomDock";
 import { GuideModal } from "./components/GuideModal";
 import { HelperModal } from "./components/HelperModal";
+import { HoardingModal } from "./components/HoardingModal";
 import { NurseryModal } from "./components/NurseryModal";
 import { OrderBoardModal } from "./components/OrderBoardModal";
 import { RadialMenu, type DragToolSpec } from "./components/RadialMenu";
@@ -11,11 +13,17 @@ import { ShopModal } from "./components/ShopModal";
 import { StorageModal } from "./components/StorageModal";
 import { TopHud } from "./components/TopHud";
 import { farmAudio } from "./game/audio";
+import {
+  EXPANSION_ZONES,
+  GRID_SIZE,
+  KAPILA_HOARDING_VIDEOS,
+} from "./game/config";
 import { gridToScreen, screenToGrid, type CameraState } from "./game/iso";
 import { renderWorld, type DragToolCursor } from "./game/renderer";
 import {
   buyAnimal,
   buyFeed,
+  claimAmbassadorGift,
   claimTaskReward,
   clearObstacle,
   collectAllCrafts,
@@ -26,9 +34,11 @@ import {
   feedCalfStarter,
   feedShedFirstHungry,
   fulfillOrder,
+  getZoneAtTile,
   graduateCalf,
   harvestCrop,
   hireHelper,
+  isTileUnlocked,
   listRoadsideCrate,
   loadGameState,
   milkAnimal,
@@ -48,12 +58,27 @@ import {
   tickSimulation,
   toggleWeather,
   trashOrder,
+  unlockExpansionZone,
   upgradeHelper,
+  upgradeKapilaShop,
   upgradeShed,
   upgradeStorage,
 } from "./game/simulation";
 import { spriteAtlas } from "./game/sprites";
-import type { ActionResult, BuildingType, CropId, GameState } from "./game/types";
+import type {
+  ActionResult,
+  BuildingType,
+  CropId,
+  ExpansionZoneId,
+  GameState,
+  HoardingMediaState,
+} from "./game/types";
+
+const DEFAULT_CAMERA: CameraState = {
+  offsetX: 170,
+  offsetY: -195,
+  zoom: 0.84,
+};
 
 export function App() {
   const [state, setState] = useState<GameState>(() => loadGameState());
@@ -67,6 +92,8 @@ export function App() {
   const [movingBuildingId, setMovingBuildingId] = useState<string | null>(null);
   const [swipeCrop, setSwipeCrop] = useState<CropId | null>(null);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
+  const [pendingExpandZone, setPendingExpandZone] =
+    useState<ExpansionZoneId | null>(null);
   const [hoverTile, setHoverTile] = useState<{ row: number; col: number } | null>(
     null
   );
@@ -75,9 +102,28 @@ export function App() {
     (DragToolSpec & { x: number; y: number; moved: boolean; combo: number }) | null
   >(null);
 
+  const [hoardingMedia, setHoardingMedia] = useState<HoardingMediaState>({
+    mode: "video",
+    videoPresetIndex: 0,
+    staticPresetIndex: 0,
+    customUrl: null,
+    customKind: null,
+    customLabel: null,
+  });
+  const [customAmbassadorUrl, setCustomAmbassadorUrl] = useState<string | null>(
+    null
+  );
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const cameraRef = useRef<CameraState>({ offsetX: 0, offsetY: 14, zoom: 1.0 });
+  const cameraRef = useRef<CameraState>({ ...DEFAULT_CAMERA });
   const stateRef = useRef<GameState>(state);
+
+  const hoardingVideoRef = useRef<HTMLVideoElement | null>(null);
+  const hoardingCustomImgRef = useRef<HTMLImageElement | null>(null);
+  const customAmbassadorImgRef = useRef<HTMLImageElement | null>(null);
+
+  const hoardingMediaRef = useRef(hoardingMedia);
+  hoardingMediaRef.current = hoardingMedia;
 
   const dragToolRef = useRef(dragTool);
   dragToolRef.current = dragTool;
@@ -126,6 +172,48 @@ export function App() {
   useEffect(() => {
     spriteAtlas.preloadAll();
   }, []);
+
+  // Sync hidden video / static custom Image elements for live Highway Hoarding
+  useEffect(() => {
+    const vid = hoardingVideoRef.current;
+    if (hoardingMedia.mode === "video" && vid) {
+      const preset =
+        KAPILA_HOARDING_VIDEOS[hoardingMedia.videoPresetIndex] ??
+        KAPILA_HOARDING_VIDEOS[0];
+      const nextSrc =
+        hoardingMedia.customKind === "video" && hoardingMedia.customUrl
+          ? hoardingMedia.customUrl
+          : preset.videoUrl;
+      if (vid.getAttribute("src") !== nextSrc) {
+        vid.src = nextSrc;
+        vid.load();
+      }
+      void vid.play().catch(() => {
+        // Autoplay or offline CDN gracefully falls back to static showcase on canvas
+      });
+    } else if (vid) {
+      vid.pause();
+    }
+
+    if (hoardingMedia.customKind === "static" && hoardingMedia.customUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = hoardingMedia.customUrl;
+      hoardingCustomImgRef.current = img;
+    } else {
+      hoardingCustomImgRef.current = null;
+    }
+  }, [hoardingMedia]);
+
+  useEffect(() => {
+    if (customAmbassadorUrl) {
+      const img = new Image();
+      img.src = customAmbassadorUrl;
+      customAmbassadorImgRef.current = img;
+    } else {
+      customAmbassadorImgRef.current = null;
+    }
+  }, [customAmbassadorUrl]);
 
   useEffect(() => {
     farmAudio.muted = state.muted;
@@ -212,6 +300,7 @@ export function App() {
             y: curTool.y - rect.top,
             emoji: curTool.emoji,
             label: curTool.label,
+            bagKey: curTool.kind === "feed" ? curTool.bagKey : undefined,
           }
         : null;
 
@@ -219,6 +308,10 @@ export function App() {
         ...optsRef.current,
         dragTool: cursorObj,
         timeSec: now / 1000,
+        hoardingMedia: hoardingMediaRef.current,
+        hoardingVideoEl: hoardingVideoRef.current,
+        hoardingCustomImg: hoardingCustomImgRef.current,
+        customAmbassadorImg: customAmbassadorImgRef.current,
       });
 
       rafId = window.requestAnimationFrame(frame);
@@ -294,8 +387,48 @@ export function App() {
     };
   }, [Boolean(dragTool)]);
 
-  function handleTileTap(row: number, col: number) {
+  function handleWorldTap(clientX: number, clientY: number) {
     setVisitorOpen(false);
+    const canvas = canvasRef.current;
+    const rect = canvas?.getBoundingClientRect();
+    const sx = rect ? clientX - rect.left : clientX;
+    const sy = rect ? clientY - rect.top : clientY;
+    const vpW = rect?.width ?? 900;
+    const vpH = rect?.height ?? 760;
+    const z = cameraRef.current.zoom;
+
+    // 1. Screen-space hit check for Highway Hoarding Billboard
+    if (!buildModeType && !moveMode) {
+      const hPos = gridToScreen(GRID_SIZE + 0.25, 6.8, cameraRef.current, vpW, vpH);
+      if (
+        Math.abs(sx - hPos.x) <= 95 * z &&
+        sy >= hPos.y - 148 * z &&
+        sy <= hPos.y + 12 * z
+      ) {
+        setSelectedBuildingId(null);
+        setActiveModal("hoarding");
+        return;
+      }
+
+      // 2. Screen-space hit check for Real Sanjay Dutt Ambassador
+      const depot = stateRef.current.buildings.find((b) => b.type === "feed_depot");
+      const ar = (depot ? depot.row : 9) + 0.95;
+      const ac = (depot ? depot.col : 13) + 0.78;
+      const aPos = gridToScreen(ar, ac, cameraRef.current, vpW, vpH);
+      if (
+        Math.abs(sx - aPos.x) <= 38 * z &&
+        sy >= aPos.y - 105 * z &&
+        sy <= aPos.y + 28 * z
+      ) {
+        setSelectedBuildingId(null);
+        setActiveModal("ambassador");
+        return;
+      }
+    }
+
+    const tile = screenPointToTile(clientX, clientY);
+    if (!tile) return;
+    const { row, col } = tile;
 
     if (moveMode) {
       if (!movingBuildingId) {
@@ -318,11 +451,27 @@ export function App() {
 
     if (
       stateRef.current.milkVan.phase === "arrived_reward" &&
-      row >= 9 &&
-      col >= 8
+      row >= 18 &&
+      col >= 11
     ) {
       applyAction((s) => collectVanReward(s));
       return;
+    }
+
+    // Check locked expansion zone tap
+    if (
+      row >= 0 &&
+      row < GRID_SIZE &&
+      col >= 0 &&
+      col < GRID_SIZE &&
+      !isTileUnlocked(stateRef.current, row, col)
+    ) {
+      const zoneId = getZoneAtTile(row, col);
+      if (zoneId) {
+        setSelectedBuildingId(null);
+        setPendingExpandZone(zoneId);
+        return;
+      }
     }
 
     // Tap Raju Dairy Helper on the farm
@@ -349,7 +498,7 @@ export function App() {
       const hasBuilding = stateRef.current.buildings.some(
         (b) => b.row === row && b.col === col
       );
-      if (!hasBuilding || (row === 2 && col === 5)) {
+      if (!hasBuilding || (row === 10 && col === 9)) {
         setSelectedBuildingId(null);
         setVisitorOpen(true);
         return;
@@ -436,13 +585,26 @@ export function App() {
   const shedModalBuilding =
     state.buildings.find((b) => b.id === shedModalId) ?? null;
 
+  const expandZoneCfg = pendingExpandZone
+    ? EXPANSION_ZONES.find((z) => z.id === pendingExpandZone) ?? null
+    : null;
+
   function adjustZoom(delta: number) {
-    const nextZoom = Math.min(1.75, Math.max(0.55, cameraRef.current.zoom + delta));
+    const nextZoom = Math.min(1.75, Math.max(0.42, cameraRef.current.zoom + delta));
     cameraRef.current = { ...cameraRef.current, zoom: nextZoom };
   }
 
   return (
     <div className="game-shell">
+      <video
+        ref={hoardingVideoRef}
+        muted
+        loop
+        playsInline
+        crossOrigin="anonymous"
+        style={{ display: "none" }}
+      />
+
       <canvas
         ref={canvasRef}
         className="iso-canvas"
@@ -509,8 +671,8 @@ export function App() {
           } else if (panRef.current.moved) {
             cameraRef.current = {
               ...cameraRef.current,
-              offsetX: Math.max(-420, Math.min(420, panRef.current.origOffsetX + dx)),
-              offsetY: Math.max(-280, Math.min(340, panRef.current.origOffsetY + dy)),
+              offsetX: Math.max(-1200, Math.min(1200, panRef.current.origOffsetX + dx)),
+              offsetY: Math.max(-950, Math.min(950, panRef.current.origOffsetY + dy)),
             };
           }
         }}
@@ -519,8 +681,7 @@ export function App() {
           panRef.current.active = false;
           panRef.current.swipeHarvest = false;
           if (wasDrag) return;
-          const tile = screenPointToTile(e.clientX, e.clientY);
-          if (tile) handleTileTap(tile.row, tile.col);
+          handleWorldTap(e.clientX, e.clientY);
         }}
       />
 
@@ -556,6 +717,7 @@ export function App() {
           setState(next);
         }}
         onOpenGuide={() => setActiveModal("guide")}
+        onOpenAmbassador={() => setActiveModal("ambassador")}
         onOpenStorage={(tab) => setActiveModal(tab)}
         onClaimTask={(tid) => applyAction((s) => claimTaskReward(s, tid))}
         onReset={() => {
@@ -564,11 +726,12 @@ export function App() {
           setState(fresh);
           setSelectedBuildingId(null);
           setVisitorOpen(false);
+          setPendingExpandZone(null);
           setBuildModeType(null);
           setMoveMode(false);
           setMovingBuildingId(null);
           setSwipeCrop(null);
-          cameraRef.current = { offsetX: 0, offsetY: 14, zoom: 1.0 };
+          cameraRef.current = { ...DEFAULT_CAMERA };
           setToast("Milkopur reset to starter village!");
         }}
       />
@@ -651,6 +814,77 @@ export function App() {
         onOpenModal={(m) => setActiveModal(m)}
       />
 
+      {expandZoneCfg && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setPendingExpandZone(null)}
+        >
+          <div
+            className="modal-panel expand-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2>
+                🌾 Expand:{" "}
+                {state.lang === "hi"
+                  ? expandZoneCfg.nameHi
+                  : expandZoneCfg.name}
+              </h2>
+              <button
+                type="button"
+                className="hud-btn"
+                onClick={() => setPendingExpandZone(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="card">
+                <p style={{ margin: 0, fontSize: 13.5 }}>
+                  Unlock{" "}
+                  <b>
+                    {(expandZoneCfg.maxRow - expandZoneCfg.minRow + 1) *
+                      (expandZoneCfg.maxCol - expandZoneCfg.minCol + 1)}{" "}
+                    new tiles
+                  </b>{" "}
+                  of lush Kapila dairy pasture for new Sheds, Crop Plots,
+                  Creameries, or Nursery barns!
+                </p>
+                <div className="card-row">
+                  <span className="tag champ">
+                    ⭐ +{expandZoneCfg.xp} XP Bonus
+                  </span>
+                  <span className="tag">Cost: ₹{expandZoneCfg.cost}</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-sm green"
+                  style={{ flex: 1 }}
+                  disabled={state.coins < expandZoneCfg.cost}
+                  onClick={() => {
+                    const res = applyAction((s) =>
+                      unlockExpansionZone(s, expandZoneCfg.id)
+                    );
+                    if (res.ok) setPendingExpandZone(null);
+                  }}
+                >
+                  🔓 Expand Now (₹{expandZoneCfg.cost})
+                </button>
+                <button
+                  type="button"
+                  className="btn-sm"
+                  onClick={() => setPendingExpandZone(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {shedModalBuilding && (
         <ShedModal
           state={state}
@@ -676,6 +910,27 @@ export function App() {
         />
       )}
 
+      {activeModal === "hoarding" && (
+        <HoardingModal
+          state={state}
+          media={hoardingMedia}
+          onChangeMedia={setHoardingMedia}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === "ambassador" && (
+        <AmbassadorModal
+          state={state}
+          customAmbassadorPreview={customAmbassadorUrl}
+          onClaimGift={() => applyAction((s) => claimAmbassadorGift(s))}
+          onUploadAmbassadorPhoto={setCustomAmbassadorUrl}
+          onOpenShop={() => setActiveModal("shop")}
+          onOpenHoarding={() => setActiveModal("hoarding")}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
       {(activeModal === "shop" ||
         activeModal === "cattle" ||
         activeModal === "build") && (
@@ -690,6 +945,7 @@ export function App() {
           }
           onClose={() => setActiveModal(null)}
           onBuyFeed={(fid, qty) => applyAction((s) => buyFeed(s, fid, qty))}
+          onUpgradeShop={() => applyAction((s) => upgradeKapilaShop(s))}
           onBuyAnimal={(bid, sid) => applyAction((s) => buyAnimal(s, bid, sid))}
           onStartBuild={(bt) => {
             setSelectedBuildingId(null);

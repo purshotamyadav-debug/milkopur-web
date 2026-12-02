@@ -3,13 +3,14 @@ import type {
   BuildingType,
   CropId,
   DairyProductId,
+  ExpansionZoneId,
   FeedId,
   GameState,
   Lang,
 } from "./types";
 
-export const GRID_SIZE = 12;
-export const SAVE_KEY = "milkopur_kapila_v4";
+export const GRID_SIZE = 20;
+export const SAVE_KEY = "milkopur_kapila_v5";
 export const MILK_CYCLE_SEC = 15;
 export const BREED_BASE_SEC = 18;
 export const BREED_BOOST_SEC = 11;
@@ -19,6 +20,127 @@ export const MAX_CRAFT_QUEUE = 3;
 export const VAN_TRIP_SEC = 4.5;
 export const HELPER_HIRE_COST = 500;
 export const HELPER_UPGRADE_COST = 750;
+export const AMBASSADOR_GIFT_COOLDOWN_SEC = 90;
+
+export const CORE_BOUNDS = {
+  minRow: 8,
+  maxRow: 19,
+  minCol: 4,
+  maxCol: 15,
+};
+
+export interface ExpansionZoneConfig {
+  id: ExpansionZoneId;
+  name: string;
+  nameHi: string;
+  minRow: number;
+  maxRow: number;
+  minCol: number;
+  maxCol: number;
+  cost: number;
+  xp: number;
+  centerRow: number;
+  centerCol: number;
+}
+
+export const EXPANSION_ZONES: ExpansionZoneConfig[] = [
+  {
+    id: "west_meadow",
+    name: "West Meadow",
+    nameHi: "पश्चिमी चरागाह",
+    minRow: 8,
+    maxRow: 19,
+    minCol: 0,
+    maxCol: 3,
+    cost: 800,
+    xp: 80,
+    centerRow: 13.5,
+    centerCol: 1.5,
+  },
+  {
+    id: "east_meadow",
+    name: "East Pasture",
+    nameHi: "पूर्वी चरागाह",
+    minRow: 8,
+    maxRow: 19,
+    minCol: 16,
+    maxCol: 19,
+    cost: 900,
+    xp: 90,
+    centerRow: 13.5,
+    centerCol: 17.5,
+  },
+  {
+    id: "north_west",
+    name: "North-West Acres",
+    nameHi: "उत्तर-पश्चिम खेत",
+    minRow: 0,
+    maxRow: 7,
+    minCol: 0,
+    maxCol: 9,
+    cost: 1200,
+    xp: 120,
+    centerRow: 3.5,
+    centerCol: 4.5,
+  },
+  {
+    id: "north_east",
+    name: "Grand Dairy Estate",
+    nameHi: "विशाल डेयरी एस्टेट",
+    minRow: 0,
+    maxRow: 7,
+    minCol: 10,
+    maxCol: 19,
+    cost: 1400,
+    xp: 150,
+    centerRow: 3.5,
+    centerCol: 14.5,
+  },
+];
+
+export interface KapilaShopLevelConfig {
+  level: 1 | 2 | 3;
+  name: string;
+  nameHi: string;
+  upgradeCost: number;
+  discountRate: number;
+  bonusOnTriple: boolean;
+  perkDesc: string;
+  perkDescHi: string;
+}
+
+export const KAPILA_SHOP_LEVELS: Record<1 | 2 | 3, KapilaShopLevelConfig> = {
+  1: {
+    level: 1,
+    name: "Kapila Milkomore Depot",
+    nameHi: "कपिला मिल्कोमोर डिपो",
+    upgradeCost: 0,
+    discountRate: 0,
+    bonusOnTriple: false,
+    perkDesc: "Standard village rates on all Milkomore sacks.",
+    perkDescHi: "सभी मिल्कोमोर बोरों पर सामान्य गाँव दरें।",
+  },
+  2: {
+    level: 2,
+    name: "Kapila Krishi Kendra",
+    nameHi: "कपिला कृषि केंद्र",
+    upgradeCost: 650,
+    discountRate: 0.1,
+    bonusOnTriple: false,
+    perkDesc: "10% OFF all Milkomore bags + Upgraded Flagship Storefront!",
+    perkDescHi: "सभी मिल्कोमोर बोरों पर 10% छूट + अपग्रेडेड स्टोर!",
+  },
+  3: {
+    level: 3,
+    name: "Kapila Flagship Mega-Mart",
+    nameHi: "कपिला फ्लैगशिप मेगा-मार्ट",
+    upgradeCost: 1100,
+    discountRate: 0.2,
+    bonusOnTriple: true,
+    perkDesc: "20% OFF all bags + 1 FREE bonus bag on every ×3 pack!",
+    perkDescHi: "सभी बोरों पर 20% छूट + हर ×3 पैक पर 1 मुफ्त बोरा!",
+  },
+};
 
 export interface CropConfig {
   id: CropId;
@@ -119,8 +241,8 @@ export const BREEDS: Record<BreedId, BreedConfig> = {
     heatPenalty: 0.35,
     a2Bonus: 1.0,
     sprite: `${import.meta.env.BASE_URL}sprites/cow_hf.png`,
-    tagline: "High-volume milker boosted by Milkomore 6000/8000",
-    taglineHi: "ज़्यादा दूध देने वाली नस्ल (मिल्कोमोर 6000/8000 से श्रेष्ठ)",
+    tagline: "High-volume milker boosted by Milkomore 6000/8000/10000",
+    taglineHi: "ज़्यादा दूध देने वाली नस्ल (मिल्कोमोर 6000/8000/10000 से श्रेष्ठ)",
   },
   murrah: {
     id: "murrah",
@@ -149,6 +271,10 @@ export interface FeedConfig {
   happinessAdd: number;
   color: string;
   trimColor: string;
+  bagImage: string;
+  packSize: string;
+  yieldGuide: string;
+  yieldGuideHi: string;
   nurseryOnly?: boolean;
   breedingBoost?: boolean;
   heatShieldCycles?: number;
@@ -171,6 +297,10 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     happinessAdd: 8,
     color: "#4EA832",
     trimColor: "#DDF4C4",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_chara.png`,
+    packSize: "Fresh Bundle",
+    yieldGuide: "Baseline Green Fodder",
+    yieldGuideHi: "सामान्य हरा चारा",
     desc: "Farm-grown fresh fodder for baseline milk output.",
     descHi: "खेत का ताज़ा हरा चारा — सामान्य दूध उत्पादन।",
   },
@@ -186,8 +316,12 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     happinessAdd: 18,
     color: "#2E86C1",
     trimColor: "#F2C14E",
-    desc: "Restores strength & health (+35) while lifting daily milk.",
-    descHi: "कमज़ोर पशु की सेहत सुधारता है (+35) और दूध बढ़ाता है।",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_milkomore_3000.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "15–20 L/day · 1st–2nd Lactation",
+    yieldGuideHi: "15–20 ली/दिन · पहला-दूसरा ब्यांत",
+    desc: "Keeps first-time mothers strong (+35 Health) while lifting daily milk.",
+    descHi: "पहली बार ब्याने वाली गायों को मज़बूत (+35 सेहत) बनाता है।",
   },
   milkomore_6000: {
     id: "milkomore_6000",
@@ -201,8 +335,12 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     happinessAdd: 25,
     color: "#1D56B8",
     trimColor: "#F2C14E",
-    desc: "Bypass fat & trace minerals: 1.55x yield & +1.2% Fat.",
-    descHi: "बाईपास फैट व मिनरल्स: 1.55x दूध और +1.2% फैट।",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_milkomore_6000.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "14–19 L/day · Daily Fuel",
+    yieldGuideHi: "14–19 ली/दिन · रोज़ाना ऊर्जा",
+    desc: "Bypass fat & trace minerals: 1.55× yield & +1.2% Fat for mid-yield cows.",
+    descHi: "बाईपास फैट व मिनरल्स: 1.55× दूध और +1.2% फैट।",
   },
   milkomore_8000: {
     id: "milkomore_8000",
@@ -217,8 +355,32 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     breedingBoost: true,
     color: "#0F357A",
     trimColor: "#FFD166",
-    desc: "Elite 1.9x yield, +1.8% Fat & speeds breeding gestation.",
-    descHi: "प्रीमियम 1.9x दूध, +1.8% फैट और गाभिन पशुओं के लिए उत्तम।",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_milkomore_8000.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "20–25 L/day · Heavy Cows",
+    yieldGuideHi: "20–25 ली/दिन · भारी दुधारू पशु",
+    desc: "For heavy cows in full flow: 1.9× yield, +1.8% Fat & faster breeding.",
+    descHi: "भारी दुधारू पशुओं के लिए: 1.9× दूध, +1.8% फैट और तेज़ प्रजनन।",
+  },
+  milkomore_10000: {
+    id: "milkomore_10000",
+    name: "Milkomore 10000",
+    shortName: "M-10000",
+    nameHi: "मिल्कोमोर 10000 · प्रीमियम",
+    cost: 230,
+    yieldMult: 2.2,
+    fatAdd: 2.2,
+    healthAdd: 30,
+    happinessAdd: 35,
+    breedingBoost: true,
+    color: "#092252",
+    trimColor: "#FFD166",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_milkomore_10000.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "26–32 L/day · Top Flagship",
+    yieldGuideHi: "26–32 ली/दिन · सर्वश्रेष्ठ प्रीमियम",
+    desc: "The top of the Milkomore range! Peak 2.2× milk yield & +2.2% Fat.",
+    descHi: "मिल्कोमोर की सर्वश्रेष्ठ श्रेणी! 2.2× दूध और +2.2% फैट।",
   },
   buffalo_special: {
     id: "buffalo_special",
@@ -234,14 +396,18 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     happinessAdd: 24,
     color: "#2D8A4E",
     trimColor: "#F2C14E",
-    desc: "Tailored for Murrah buffaloes: 1.8x yield & +2.4% Fat!",
-    descHi: "मुर्रा भैंस के लिए खास: 1.8x दूध और +2.4% फैट!",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_buffalo_special.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "Rich Buffalo Fat & Protein",
+    yieldGuideHi: "भैंस के दूध का उच्च फैट व प्रोटीन",
+    desc: "Made for rich buffalo milk: 1.8× yield & +2.4% Fat for Murrah!",
+    descHi: "मुर्रा भैंस के लिए खास: 1.8× दूध और +2.4% फैट!",
   },
   sheetal_pellet: {
     id: "sheetal_pellet",
     name: "Sheetal Pellet",
     shortName: "Sheetal",
-    nameHi: "शीतल पेलेट",
+    nameHi: "शीतल फ़ीड पेलेट",
     cost: 95,
     yieldMult: 1.35,
     fatAdd: 0.8,
@@ -250,7 +416,11 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     heatShieldCycles: 2,
     color: "#0097A7",
     trimColor: "#FFF9EE",
-    desc: "Protects milk yield from Summer Heatwaves for 2 cycles.",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_sheetal.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "5–10 L/day · Heatwave Shield",
+    yieldGuideHi: "5–10 ली/दिन · गर्मी रक्षा पेलेट",
+    desc: "Dairy grade pellet + mash protecting milk yield during Summer Heatwaves.",
     descHi: "गर्मी/लू के प्रकोप से 2 चक्र तक दूध की रक्षा करता है।",
   },
   calf_starter: {
@@ -266,6 +436,10 @@ export const FEEDS: Record<FeedId, FeedConfig> = {
     nurseryOnly: true,
     color: "#C93B2B",
     trimColor: "#F2C14E",
+    bagImage: `${import.meta.env.BASE_URL}kapila/bag_calf_feed.png`,
+    packSize: "25 kg · 50 kg",
+    yieldGuide: "Calves · Official Dairy Calf Feed",
+    yieldGuideHi: "बछड़ों का तेज़ व चैंपियन विकास",
     desc: "Nursery feed: grows calves fast & unlocks Champion traits.",
     descHi: "बछड़ों का विशेष आहार: तेज़ विकास और चैंपियन गुण।",
   },
@@ -276,9 +450,165 @@ export const FEED_ORDER: FeedId[] = [
   "milkomore_3000",
   "milkomore_6000",
   "milkomore_8000",
+  "milkomore_10000",
   "buffalo_special",
   "sheetal_pellet",
   "calf_starter",
+];
+
+export interface HoardingVideoPreset {
+  id: string;
+  title: string;
+  titleHi: string;
+  videoUrl: string;
+  posterUrl: string;
+  badge: string;
+}
+
+export const KAPILA_HOARDING_VIDEOS: HoardingVideoPreset[] = [
+  {
+    id: "milkomore_6sec",
+    title: "Sanjay Dutt × Milkomore (6s High-Impact Ad)",
+    titleHi: "संजय दत्त × मिल्कोमोर (6 सेकंड विज्ञापन)",
+    videoUrl: `${import.meta.env.BASE_URL}kapila/videos/milkomore_6sec.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}kapila/videos/milkomore_6sec_poster.jpg`,
+    badge: "⭐ Live Sanjay Dutt Ad",
+  },
+  {
+    id: "sanjay_solo",
+    title: "Sanjay Dutt × Milkomore Village Film",
+    titleHi: "संजय दत्त × मिल्कोमोर गाँव फिल्म",
+    videoUrl: `${import.meta.env.BASE_URL}kapila/videos/sanjay_dutt_solo.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}kapila/videos/sanjay_dutt_solo_poster.jpg`,
+    badge: "🎬 Brand Film",
+  },
+  {
+    id: "kapila_jingle_1",
+    title: "Kapila Milkomore Official Jingle",
+    titleHi: "कपिला मिल्कोमोर आधिकारिक जिंगल",
+    videoUrl: `${import.meta.env.BASE_URL}kapila/videos/kapila_jingle_1.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}kapila/videos/kapila_jingle_1_poster.jpg`,
+    badge: "🎵 Official Jingle",
+  },
+  {
+    id: "kapila_plant_official",
+    title: "Kapila Krishi Udyog · Inside Our Plant",
+    titleHi: "कपिला कृषि उद्योग · प्लांट फिल्म",
+    videoUrl:
+      "https://kapila-website.kapila-website.workers.dev/assets/video/founders-plant.mp4",
+    posterUrl: `${import.meta.env.BASE_URL}kapila/kapila-share.jpg`,
+    badge: "🏭 5 Plants · ISI Quality",
+  },
+];
+
+export interface HoardingStaticPreset {
+  id: string;
+  title: string;
+  titleHi: string;
+  subtitle: string;
+  imageUrl: string;
+}
+
+export const KAPILA_HOARDING_STATICS: HoardingStaticPreset[] = [
+  {
+    id: "sanjay_campaign",
+    title: "Sanjay Dutt × Milkomore Bags Showcase",
+    titleHi: "संजय दत्त × मिल्कोमोर बैग शोकेस",
+    subtitle: "दूध बहेगा, मुनाफ़ा बढ़ेगा · Official Milkomore Creative",
+    imageUrl: `${import.meta.env.BASE_URL}kapila/videos/milkomore_6sec_poster.jpg`,
+  },
+  {
+    id: "sanjay_ambassador",
+    title: "Sanjay Dutt × Kapila Milkomore Banner",
+    titleHi: "संजय दत्त × कपिला मिल्कोमोर बैनर",
+    subtitle: "Doodh Bahega, Munafa Badhega · Real Sanjay Dutt Creative",
+    imageUrl: `${import.meta.env.BASE_URL}kapila/sanjay_dutt_banner.jpg`,
+  },
+  {
+    id: "heritage_1991",
+    title: "Milkomore Pashu Aahar · Since 1991",
+    titleHi: "मिल्कोमोर पशु आहार · 1991 से विश्वास",
+    subtitle: "5 Plants · 13 States · 800+ Distributors",
+    imageUrl: `${import.meta.env.BASE_URL}kapila/kapila-share.jpg`,
+  },
+];
+
+export interface KapilaTip {
+  num: string;
+  title: string;
+  titleHi: string;
+  body: string;
+  bodyHi: string;
+}
+
+export const KAPILA_KNOWLEDGE_TIPS: KapilaTip[] = [
+  {
+    num: "01",
+    title: "Feed by the Litre (½ kg per Litre)",
+    titleHi: "आधा किलो प्रति लीटर दूध",
+    body: "Give ½ kg of Milkomore for every litre of milk your animal yields each day, split across morning and evening alongside green/dry fodder and clean water. A 12L cow needs ~6 kg/day.",
+    bodyHi:
+      "जितने लीटर दूध, उसका आधा किलो मिल्कोमोर आहार — सुबह-शाम दो बार, हरे-सूखे चारे और साफ़ पानी के साथ। 12 लीटर वाली गाय को ~6 किलो रोज़।",
+  },
+  {
+    num: "02",
+    title: "Look After the Rumen Microbes",
+    titleHi: "पेट के जीवाणु, दूध की ताकत",
+    body: "A cow's milk is made by the microbes in her rumen. Enzymes, vitamins, minerals in Milkomore + probiotic care, clean water, and steady feeding times keep microbes thriving.",
+    bodyHi:
+      "मिल्कोमोर में मौजूद एंजाइम, विटामिन और मिनरल्स तथा नियमित आहार व साफ़ पानी पेट के लाभकारी जीवाणुओं को मज़बूत रखते हैं।",
+  },
+  {
+    num: "03",
+    title: "Traditional Appetite Trick",
+    titleHi: "भूख बढ़ाने का देसी नुस्खा",
+    body: "If an animal goes off feed, gently rub a little mustard oil on its nostrils and offer clean water and fresh feed. If refusal persists or fever appears, call a veterinarian.",
+    bodyHi:
+      "पशु चारा न खाए तो नाक पर थोड़ा सरसों का तेल मलें और ताज़ा पानी दें। बुखार या अफारा दिखे तो तुरंत पशु चिकित्सक को दिखाएँ।",
+  },
+];
+
+export interface KapilaFaq {
+  q: string;
+  qHi: string;
+  a: string;
+  aHi: string;
+}
+
+export const KAPILA_FAQS: KapilaFaq[] = [
+  {
+    q: "How much Milkomore should I feed my cow or buffalo daily?",
+    qHi: "गाय / भैंस को रोज़ कितना मिल्कोमोर खिलाना चाहिए?",
+    a: "Feed 500 g (½ kg) of Milkomore per litre of daily milk, split morning and evening. Raise feed gradually over 7 days as milk yield climbs.",
+    aHi: "हर 1 लीटर दूध पर 500 ग्राम मिल्कोमोर सुबह-शाम बराबर बाँटकर दें। दूध बढ़ने पर 7 दिनों में धीरे-धीरे मात्रा बढ़ाएँ।",
+  },
+  {
+    q: "Which Milkomore is right for Murrah buffaloes?",
+    qHi: "मुर्रा भैंस के लिए कौन सा मिल्कोमोर सही है?",
+    a: "Buffalo Special preserves natural high fat & SNF in pellet + mash form. Heavy 20–32L producers thrive on Milkomore 8000 or 10000.",
+    aHi: "बफ़ेलो स्पेशल भैंस के दूध का प्राकृतिक फैट और SNF बढ़ाता है। बहुत अधिक दूध वाली भैंसों के लिए मिल्कोमोर 8000 या 10000 चुनें।",
+  },
+  {
+    q: "About Kapila Krishi Udyog Ltd. & Milkomore Quality",
+    qHi: "कपिला कृषि उद्योग लिमिटेड और मिल्कोमोर गुणवत्ता",
+    a: "Trusted across North India since 1991: ~6 lakh tonnes/year capacity across 5 automated plants in UP & Punjab and 800+ block distributors.",
+    aHi: "1991 से उत्तर भारत का भरोसा: 5 आधुनिक प्लांट (UP व पंजाब), ~6 लाख टन वार्षिक क्षमता और 800+ वितरक।",
+  },
+];
+
+export const SANJAY_QUOTES: Array<{ en: string; hi: string }> = [
+  {
+    en: "Doodh Bahega, Munafa Badhega! — Milkomore",
+    hi: "दूध बहेगा, मुनाफ़ा बढ़ेगा! — मिल्कोमोर",
+  },
+  {
+    en: "Feed ½ kg Milkomore per 1L milk daily!",
+    hi: "हर 1 लीटर दूध पर आधा किलो मिल्कोमोर खिलाएँ!",
+  },
+  {
+    en: "Try Milkomore 10000 for 26–32 L/day cows!",
+    hi: "26–32 लीटर गायों के लिए मिल्कोमोर 10000 आज़माएँ!",
+  },
 ];
 
 export interface BuildingConfig {
@@ -332,8 +662,8 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     cost: 0,
     buildable: false,
     movable: false,
-    desc: "Official Kapila Pashu Aahar store for all Milkomore feeds.",
-    descHi: "कपिला पशु आहार की सभी मिल्कोमोर श्रेणियों की दुकान।",
+    desc: "Official Kapila Pashu Aahar store—upgrade for discounts & bonus bags!",
+    descHi: "कपिला पशु आहार की आधिकारिक दुकान — अपग्रेड पर छूट व मुफ्त बोरे!",
   },
   dairy_center: {
     type: "dairy_center",
@@ -342,8 +672,8 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     cost: 0,
     buildable: false,
     movable: false,
-    desc: "Sell fat-graded milk and dispatch the Milk Van on orders.",
-    descHi: "फैट के अनुसार दूध बेचें और ऑर्डर वैन भेजें।",
+    desc: "Sell fat-graded milk and dispatch the Milk Van on the highway.",
+    descHi: "फैट के अनुसार दूध बेचें और हाईवे से मिल्क वैन भेजें।",
   },
   roadside_shop: {
     type: "roadside_shop",
@@ -372,7 +702,7 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     cost: 400,
     buildable: true,
     movable: true,
-    desc: "Houses 2 cattle (4 at Lv.2). Tap to feed & milk.",
+    desc: "Houses 2 cattle (4 at Lv.2). Tap to feed Milkomore & milk.",
     descHi: "2 पशु रखता है (लेवल 2 पर 4)। चारा और दूध दोहन के लिए।",
   },
   fodder_plot: {
@@ -649,42 +979,50 @@ export const CALF_NAMES = [
 export const TEXT: Record<Lang, Record<string, string>> = {
   en: {
     brandTitle: "Milkopur",
-    brandSub: "by Kapila Milkomore",
+    brandSub: "Kapila Milkomore · दूध बहेगा, मुनाफ़ा बढ़ेगा",
     coins: "Coins",
     milk: "Milk Tank",
     feeds: "Feeds",
     level: "Lv.",
     sunny: "Sunny",
     heatwave: "Heatwave",
-    build: "Shop & Build",
+    build: "Kapila Shop",
     move: "Move",
     orders: "Order Board",
     roadside: "Market Stall",
     nursery: "Calf Nursery",
     helper: "Helper",
+    hoarding: "Ad Board",
+    ambassador: "Sanjay",
+    expandLand: "Expand Farm",
+    kapilaHub: "Kapila",
     guide: "Guide",
     cancel: "Done",
     reset: "Reset",
-    selectPlotHint: "Tap an empty green tile to place",
+    selectPlotHint: "Tap an empty green tile inside your unlocked land",
   },
   hi: {
     brandTitle: "मिल्कोपुर",
-    brandSub: "कपिला मिल्कोमोर द्वारा",
+    brandSub: "कपिला मिल्कोमोर · दूध बहेगा, मुनाफ़ा बढ़ेगा",
     coins: "सिक्के",
     milk: "दूध टैंक",
     feeds: "आहार",
     level: "स्तर",
     sunny: "सुहाना मौसम",
     heatwave: "तेज़ लू",
-    build: "दुकान व निर्माण",
+    build: "कपिला दुकान",
     move: "स्थान बदलें",
     orders: "ऑर्डर बोर्ड",
     roadside: "हाट दुकान",
     nursery: "बछड़ा नर्सरी",
     helper: "सहायक",
+    hoarding: "होर्डिंग",
+    ambassador: "संजय",
+    expandLand: "ज़मीन बढ़ाएँ",
+    kapilaHub: "कपिला",
     guide: "गाइड",
     cancel: "पूर्ण",
     reset: "रीसेट",
-    selectPlotHint: "लगाने के लिए खाली हरी ज़मीन पर टैप करें",
+    selectPlotHint: "खुली हरी ज़मीन के खाली हिस्से पर टैप करें",
   },
 };

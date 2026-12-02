@@ -7,6 +7,7 @@ import {
   MAX_CRAFT_QUEUE,
 } from "../game/config";
 import { computeMilkOutput, hasNearbyNeem } from "../game/simulation";
+import type { SpriteKey } from "../game/sprites";
 import type {
   Building,
   CropId,
@@ -20,7 +21,7 @@ export type DragToolSpec =
   | { kind: "sickle"; emoji: string; label: string }
   | { kind: "seed"; cropId: CropId; emoji: string; label: string }
   | { kind: "milk_pail"; emoji: string; label: string }
-  | { kind: "feed"; feedId: FeedId; emoji: string; label: string };
+  | { kind: "feed"; feedId: FeedId; emoji: string; label: string; bagKey?: SpriteKey };
 
 interface RadialMenuProps {
   state: GameState;
@@ -54,9 +55,16 @@ const SHED_FEEDS: FeedId[] = [
   "milkomore_3000",
   "milkomore_6000",
   "milkomore_8000",
+  "milkomore_10000",
   "buffalo_special",
   "sheetal_pellet",
 ];
+
+function feedBagSpriteKey(fid: FeedId): SpriteKey {
+  if (fid === "sheetal_pellet") return "bag_sheetal";
+  if (fid === "calf_starter") return "bag_calf_feed";
+  return `bag_${fid}` as SpriteKey;
+}
 
 function arcOffset(index: number, total: number, radius: number, startDeg = -165, endDeg = -15) {
   const t = total <= 1 ? 0.5 : index / (total - 1);
@@ -360,7 +368,7 @@ export function RadialMenu({
         {SHED_FEEDS.map((fid, i) => {
           const f = FEEDS[fid];
           const qty = state.feeds[fid] ?? 0;
-          const { dx, dy } = arcOffset(i, SHED_FEEDS.length, 130, -152, -28);
+          const { dx, dy } = arcOffset(i, SHED_FEEDS.length, 134, -158, -22);
           const preview = hungry
             ? computeMilkOutput(hungry, fid, state.weather, nearbyNeem)
             : null;
@@ -380,13 +388,20 @@ export function RadialMenu({
               onPointerDown={(e) => {
                 if (qty <= 0) return;
                 onStartDragTool(
-                  { kind: "feed", feedId: fid, emoji: "🛍️", label: f.shortName },
+                  {
+                    kind: "feed",
+                    feedId: fid,
+                    emoji: "🛍️",
+                    label: f.shortName,
+                    bagKey: feedBagSpriteKey(fid),
+                  },
                   e.clientX,
                   e.clientY
                 );
               }}
               onClick={() => onFeedShed(building.id, fid)}
             >
+              <img src={f.bagImage} alt={f.shortName} className="rb-bag-img" />
               <span>{f.shortName}</span>
               <span className="rb-sub">
                 {preview ? `${preview.liters}L` : `×${qty}`} ({qty})

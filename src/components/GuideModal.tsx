@@ -16,41 +16,41 @@ export function GuideModal({ onClose }: GuideModalProps) {
         <div className="modal-body">
           <div className="grid-2">
             <div className="card">
-              <strong>1. Radial Drag-Tools (Sickle, Seeds & Sacks)</strong>
+              <strong>1. Expandable 20×20 Dairy Village</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Tap any plot or shed to pop open the <b>Hay Day Radial Ring</b>!
-                Drag the <b>Sickle 🌾</b> across ready fields to harvest, drag
-                seeds across empty soil, or drag <b>Milkomore Sacks</b> onto
-                sheds.
+                Pan across your farm and tap any{" "}
+                <b>🔒 Expand Land</b> zone around the starter village to unlock{" "}
+                <b>West Meadow</b>, <b>East Pasture</b>, <b>North-West Acres</b>,
+                and the <b>Grand Dairy Estate</b>!
               </p>
             </div>
 
             <div className="card">
-              <strong>2. Kapila Milkomore Nutrition</strong>
+              <strong>2. Upgraded Kapila Shop & Real Bags</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Feed <b>Milkomore 3000 / 6000 / 8000</b>, <b>Buffalo Special</b>
-                , and <b>Sheetal Pellet</b> (heatwave shield) to boost{" "}
-                <b>Liters</b> and <b>Milk Fat %</b>.
+                Buy authentic <b>Milkomore 3000 / 6000 / 8000 / 10000</b>,{" "}
+                <b>Buffalo Special</b> &amp; <b>Sheetal Pellet</b> bags (toggle{" "}
+                <i>Bags Only</i> vs <i>Bags + Names</i>) and upgrade the Kapila
+                Store up to <b>Lv.3 (20% OFF + Bonus Bag)</b>!
               </p>
             </div>
 
             <div className="card">
-              <strong>3. Corkboard, Market Stall & Visitors</strong>
+              <strong>3. Kapila Highway, Milk Van & Ad Hoarding</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Tap the <b>Order Board</b> to dispatch the Milk Van (and tap the
-                returning van to collect coins!), sell goods in the 6-crate{" "}
-                <b>Roadside Market Stall</b>, or trade with walking{" "}
-                <b>Farm Visitors</b>.
+                Watch your <b>Kapila Milk Van</b> cruise along the 2-lane
+                asphalt highway and tap the giant{" "}
+                <b>📺 Highway Hoarding Board</b> to switch between Video Ads,
+                Static Creatives, or upload your own Kapila MP4/banner!
               </p>
             </div>
 
             <div className="card">
-              <strong>4. Raju Dairy Helper & Nursery</strong>
+              <strong>4. Sanjay Dutt, Raju Helper & Knowledge Hub</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Hire <b>👷 Raju Helper (₹500)</b> to automatically collect ready
-                milk and feed hungry cows &amp; buffaloes across your sheds, and
-                raise <b>★ Champion Calves</b> with{" "}
-                <b>Milkomore Calf Starter</b>!
+                Tap <b>⭐ Sanjay Dutt</b> beside the Kapila Shop for free sample
+                bags &amp; <b>Kapila Knowledge Hub</b> dairy tips, and hire{" "}
+                <b>👷 Raju Helper (₹500)</b> to automate milking &amp; feeding!
               </p>
             </div>
           </div>

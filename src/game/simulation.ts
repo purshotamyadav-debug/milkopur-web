@@ -1,17 +1,21 @@
 import {
+  AMBASSADOR_GIFT_COOLDOWN_SEC,
   ANIMAL_NAMES,
   BREEDS,
   BREED_BASE_SEC,
   BREED_BOOST_SEC,
   BUILDINGS,
   CALF_NAMES,
+  CORE_BOUNDS,
   CROPS,
   DAIRY_RECIPES,
+  EXPANSION_ZONES,
   FEEDS,
   GRID_SIZE,
   HEATWAVE_DURATION_SEC,
   HELPER_HIRE_COST,
   HELPER_UPGRADE_COST,
+  KAPILA_SHOP_LEVELS,
   MAX_CRAFT_QUEUE,
   MILK_CYCLE_SEC,
   SAVE_KEY,
@@ -29,6 +33,7 @@ import type {
   CraftJob,
   CropId,
   DairyProductId,
+  ExpansionZoneId,
   FarmVisitor,
   FeedId,
   FloatingPopup,
@@ -179,6 +184,7 @@ function cloneState(s: GameState): GameState {
     farmer: { ...s.farmer },
     helper: { ...s.helper },
     milkVan: { ...s.milkVan },
+    unlockedZones: [...s.unlockedZones],
   };
 }
 
@@ -195,6 +201,7 @@ export function getBarnUsed(s: GameState): number {
     s.feeds.milkomore_3000 +
     s.feeds.milkomore_6000 +
     s.feeds.milkomore_8000 +
+    s.feeds.milkomore_10000 +
     s.feeds.buffalo_special +
     s.feeds.sheetal_pellet +
     s.feeds.calf_starter;
@@ -437,8 +444,8 @@ function spawnVisitor(state: GameState): FarmVisitor {
   return {
     id: `vis_${state.nextId++}`,
     ...cast,
-    row: 11.4,
-    col: 5.2,
+    row: 19.4,
+    col: 9.2,
     phase: "walking_in",
     reqKind,
     reqId,
@@ -494,7 +501,7 @@ function mkStatic(
 export function createInitialGameState(): GameState {
   const now = Date.now();
   return {
-    version: 4,
+    version: 5,
     coins: 1200,
     xp: 20,
     level: 1,
@@ -507,6 +514,7 @@ export function createInitialGameState(): GameState {
       milkomore_3000: 2,
       milkomore_6000: 2,
       milkomore_8000: 1,
+      milkomore_10000: 1,
       buffalo_special: 1,
       sheetal_pellet: 1,
       calf_starter: 2,
@@ -526,33 +534,40 @@ export function createInitialGameState(): GameState {
     craftQueue: [],
     readyCrafts: [],
     buildings: [
-      mkStatic("b_farmhouse", "farmhouse", 1, 5, now),
-      mkStatic("b_silo", "silo", 1, 3, now),
-      mkStatic("b_barn", "barn", 1, 7, now),
-      mkStatic("b_feed_depot", "feed_depot", 1, 9, now),
-      mkStatic("b_order_board", "order_board", 8, 9, now),
-      mkStatic("b_dairy_center", "dairy_center", 9, 10, now),
-      mkStatic("b_roadside_shop", "roadside_shop", 11, 6, now),
-      mkStatic("b_shed_1", "shed", 4, 4, now),
-      mkStatic("b_kitchen_1", "dairy_kitchen", 6, 8, now),
-      mkStatic("b_nursery_1", "calf_nursery", 7, 6, now),
-      mkStatic("b_neem_1", "neem_tree", 3, 2, now),
+      mkStatic("b_farmhouse", "farmhouse", 9, 9, now),
+      mkStatic("b_silo", "silo", 9, 7, now),
+      mkStatic("b_barn", "barn", 9, 11, now),
+      mkStatic("b_feed_depot", "feed_depot", 9, 13, now),
+      mkStatic("b_order_board", "order_board", 16, 13, now),
+      mkStatic("b_dairy_center", "dairy_center", 17, 14, now),
+      mkStatic("b_roadside_shop", "roadside_shop", 19, 10, now),
+      mkStatic("b_shed_1", "shed", 12, 8, now),
+      mkStatic("b_kitchen_1", "dairy_kitchen", 14, 12, now),
+      mkStatic("b_nursery_1", "calf_nursery", 15, 10, now),
+      mkStatic("b_neem_1", "neem_tree", 11, 6, now),
       // 6 Farm Crop Plots in a 2x3 Hay Day grid
-      mkPlot("b_plot_1", 5, 2, "chara", 1, true, now),
-      mkPlot("b_plot_2", 5, 3, "chara", 1, true, now),
-      mkPlot("b_plot_3", 6, 2, "wheat", 1, true, now),
-      mkPlot("b_plot_4", 6, 3, "maize", 0.55, false, now),
-      mkPlot("b_plot_5", 7, 2, null, 0, false, now),
-      mkPlot("b_plot_6", 7, 3, null, 0, false, now),
-      // Perimeter clearable obstacles
-      mkStatic("obs_1", "obstacle_bush", 0, 1, now),
-      mkStatic("obs_2", "obstacle_bush", 2, 0, now),
-      mkStatic("obs_3", "obstacle_rock", 5, 0, now),
-      mkStatic("obs_4", "obstacle_bush", 10, 1, now),
-      mkStatic("obs_5", "obstacle_rock", 11, 3, now),
-      mkStatic("obs_6", "obstacle_bush", 0, 11, now),
-      mkStatic("obs_7", "obstacle_rock", 3, 11, now),
-      mkStatic("obs_8", "obstacle_bush", 7, 11, now),
+      mkPlot("b_plot_1", 13, 6, "chara", 1, true, now),
+      mkPlot("b_plot_2", 13, 7, "chara", 1, true, now),
+      mkPlot("b_plot_3", 14, 6, "wheat", 1, true, now),
+      mkPlot("b_plot_4", 14, 7, "maize", 0.55, false, now),
+      mkPlot("b_plot_5", 15, 6, null, 0, false, now),
+      mkPlot("b_plot_6", 15, 7, null, 0, false, now),
+      // Core clearable obstacles
+      mkStatic("obs_1", "obstacle_bush", 8, 5, now),
+      mkStatic("obs_2", "obstacle_bush", 10, 4, now),
+      mkStatic("obs_3", "obstacle_rock", 13, 4, now),
+      mkStatic("obs_4", "obstacle_bush", 18, 5, now),
+      mkStatic("obs_5", "obstacle_rock", 19, 7, now),
+      mkStatic("obs_6", "obstacle_bush", 8, 15, now),
+      // Scenic wild obstacles inside locked expansion zones
+      mkStatic("obs_exp_1", "obstacle_bush", 10, 1, now),
+      mkStatic("obs_exp_2", "obstacle_rock", 15, 2, now),
+      mkStatic("obs_exp_3", "obstacle_bush", 11, 17, now),
+      mkStatic("obs_exp_4", "obstacle_rock", 16, 18, now),
+      mkStatic("obs_exp_5", "obstacle_bush", 2, 2, now),
+      mkStatic("obs_exp_6", "obstacle_rock", 5, 6, now),
+      mkStatic("obs_exp_7", "obstacle_bush", 2, 13, now),
+      mkStatic("obs_exp_8", "obstacle_rock", 5, 17, now),
     ],
     animals: [
       {
@@ -616,8 +631,8 @@ export function createInitialGameState(): GameState {
       name: "Chacha Ji",
       nameHi: "चाचा जी",
       avatarEmoji: "👴",
-      row: 4.5,
-      col: 5.2,
+      row: 12.5,
+      col: 9.2,
       phase: "walking_in",
       reqKind: "crop",
       reqId: "chara",
@@ -647,10 +662,10 @@ export function createInitialGameState(): GameState {
     flyingIcons: [],
     particles: [],
     farmer: {
-      row: 3,
-      col: 5,
-      targetRow: 3,
-      targetCol: 5,
+      row: 11,
+      col: 9,
+      targetRow: 11,
+      targetCol: 9,
       actionLabel: "",
       actionTimer: 0,
     },
@@ -660,10 +675,10 @@ export function createInitialGameState(): GameState {
       autoMilk: true,
       autoFeed: true,
       preferredFeed: "smart_best",
-      row: 2.2,
-      col: 5.5,
-      targetRow: 2.2,
-      targetCol: 5.5,
+      row: 10.2,
+      col: 9.5,
+      targetRow: 10.2,
+      targetCol: 9.5,
       targetShedId: null,
       taskKind: "idle",
       workCooldownSec: 0,
@@ -678,6 +693,9 @@ export function createInitialGameState(): GameState {
       pendingRewardCoins: 0,
       pendingRewardXp: 0,
     },
+    unlockedZones: [],
+    ambassadorGiftCooldownSec: 0,
+    totalAmbassadorVisits: 0,
     nextId: 200,
     lastSavedAt: now,
   };
@@ -690,7 +708,7 @@ export function loadGameState(): GameState {
     const parsed = JSON.parse(raw) as Partial<GameState>;
     if (
       !parsed ||
-      parsed.version !== 4 ||
+      parsed.version !== 5 ||
       !Array.isArray(parsed.buildings) ||
       !Array.isArray(parsed.animals)
     ) {
@@ -711,6 +729,11 @@ export function loadGameState(): GameState {
       farmer: parsed.farmer ?? base.farmer,
       helper: { ...base.helper, ...(parsed.helper ?? {}) },
       milkVan: parsed.milkVan ?? base.milkVan,
+      unlockedZones: Array.isArray(parsed.unlockedZones)
+        ? parsed.unlockedZones
+        : [],
+      ambassadorGiftCooldownSec: parsed.ambassadorGiftCooldownSec ?? 0,
+      totalAmbassadorVisits: parsed.totalAmbassadorVisits ?? 0,
       popups: [],
       flyingIcons: [],
       particles: [],
@@ -755,12 +778,17 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
     if (s.weather === "sunny") {
       s.weather = "heatwave";
       s.weatherTimerSec = HEATWAVE_DURATION_SEC;
-      pushPopup(s, 1, 5, "☀️ Summer Heatwave!", "#FF8C42");
+      pushPopup(s, 9, 9, "☀️ Summer Heatwave!", "#FF8C42");
     } else {
       s.weather = "sunny";
       s.weatherTimerSec = SUNNY_DURATION_SEC;
-      pushPopup(s, 1, 5, "🌤️ Pleasant Weather", "#4EA832");
+      pushPopup(s, 9, 9, "🌤️ Pleasant Weather", "#4EA832");
     }
+  }
+
+  // Brand Ambassador gift cooldown
+  if (s.ambassadorGiftCooldownSec > 0) {
+    s.ambassadorGiftCooldownSec = Math.max(0, s.ambassadorGiftCooldownSec - dt);
   }
 
   // Crop growth
@@ -819,12 +847,12 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
   // Farm Visitor lifecycle
   if (s.visitor) {
     if (s.visitor.phase === "walking_in") {
-      const dr = 2.3 - s.visitor.row;
-      const dc = 5.2 - s.visitor.col;
+      const dr = 10.2 - s.visitor.row;
+      const dc = 9.2 - s.visitor.col;
       const dist = Math.hypot(dr, dc);
       if (dist <= 0.08) {
-        s.visitor.row = 2.3;
-        s.visitor.col = 5.2;
+        s.visitor.row = 10.2;
+        s.visitor.col = 9.2;
         s.visitor.phase = "waiting";
       } else {
         const step = Math.min(dist, dt * 2.5);
@@ -832,8 +860,8 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
         s.visitor.col += (dc / dist) * step;
       }
     } else if (s.visitor.phase === "walking_out") {
-      const dr = 12.2 - s.visitor.row;
-      const dc = 5.2 - s.visitor.col;
+      const dr = 20.2 - s.visitor.row;
+      const dc = 9.2 - s.visitor.col;
       const dist = Math.hypot(dr, dc);
       if (dist <= 0.1) {
         s.visitor = null;
@@ -1502,12 +1530,47 @@ export function milkShedAll(prev: GameState, shedId: string): ActionResult {
   return { state: cur, ok: true, sound: lastSound };
 }
 
+export function getZoneAtTile(
+  row: number,
+  col: number
+): ExpansionZoneId | null {
+  for (const z of EXPANSION_ZONES) {
+    if (
+      row >= z.minRow &&
+      row <= z.maxRow &&
+      col >= z.minCol &&
+      col <= z.maxCol
+    ) {
+      return z.id;
+    }
+  }
+  return null;
+}
+
+export function isTileUnlocked(
+  state: GameState,
+  row: number,
+  col: number
+): boolean {
+  if (row < 0 || col < 0 || row >= GRID_SIZE || col >= GRID_SIZE) return false;
+  if (
+    row >= CORE_BOUNDS.minRow &&
+    row <= CORE_BOUNDS.maxRow &&
+    col >= CORE_BOUNDS.minCol &&
+    col <= CORE_BOUNDS.maxCol
+  ) {
+    return true;
+  }
+  const zoneId = getZoneAtTile(row, col);
+  return zoneId !== null && state.unlockedZones.includes(zoneId);
+}
+
 export function isTileOccupied(
   state: GameState,
   row: number,
   col: number
 ): boolean {
-  if (row < 0 || col < 0 || row >= GRID_SIZE || col >= GRID_SIZE) return true;
+  if (!isTileUnlocked(state, row, col)) return true;
   return state.buildings.some((b) => b.row === row && b.col === col);
 }
 
@@ -1520,6 +1583,9 @@ export function placeBuilding(
   const cfg = BUILDINGS[type];
   if (!cfg.buildable) {
     return { state: prev, ok: false, message: "Cannot build this landmark" };
+  }
+  if (!isTileUnlocked(prev, row, col)) {
+    return { state: prev, ok: false, message: "Expand this land zone first!" };
   }
   if (isTileOccupied(prev, row, col)) {
     return { state: prev, ok: false, message: "Tile is already occupied!" };
@@ -1562,6 +1628,9 @@ export function moveBuilding(
   if (b.row === newRow && b.col === newCol) {
     return { state: prev, ok: true };
   }
+  if (!isTileUnlocked(prev, newRow, newCol)) {
+    return { state: prev, ok: false, message: "Expand this land zone first!" };
+  }
   if (isTileOccupied(prev, newRow, newCol)) {
     return { state: prev, ok: false, message: "Destination tile is occupied!" };
   }
@@ -1591,20 +1660,151 @@ export function upgradeShed(prev: GameState, shedId: string): ActionResult {
   return { state: s, ok: true, sound: leveledUp ? "levelup" : "build" };
 }
 
+export function getKapilaShopLevel(state: GameState): 1 | 2 | 3 {
+  const depot = state.buildings.find((b) => b.type === "feed_depot");
+  const lv = depot?.level ?? 1;
+  if (lv >= 3) return 3;
+  if (lv === 2) return 2;
+  return 1;
+}
+
+export function getEffectiveFeedCost(
+  state: GameState,
+  feedId: FeedId,
+  qty = 1
+): number {
+  const cfg = FEEDS[feedId];
+  const lv = getKapilaShopLevel(state);
+  const disc = KAPILA_SHOP_LEVELS[lv].discountRate;
+  return Math.round(cfg.cost * qty * (1 - disc));
+}
+
 export function buyFeed(prev: GameState, feedId: FeedId, qty = 1): ActionResult {
   const cfg = FEEDS[feedId];
-  const totalCost = cfg.cost * qty;
+  const lv = getKapilaShopLevel(prev);
+  const totalCost = getEffectiveFeedCost(prev, feedId, qty);
   if (prev.coins < totalCost) {
     return { state: prev, ok: false, message: `Need ₹${totalCost} coins!` };
   }
   const s = cloneState(prev);
   s.coins -= totalCost;
-  s.feeds[feedId] = (s.feeds[feedId] ?? 0) + qty;
+  const bonusQty = KAPILA_SHOP_LEVELS[lv].bonusOnTriple && qty >= 3 ? 1 : 0;
+  const totalAdded = qty + bonusQty;
+  s.feeds[feedId] = (s.feeds[feedId] ?? 0) + totalAdded;
   const depot = s.buildings.find((b) => b.type === "feed_depot");
   if (depot) {
-    pushPopup(s, depot.row, depot.col, `+${qty} ${cfg.name}`, cfg.trimColor);
+    pushPopup(
+      s,
+      depot.row,
+      depot.col,
+      bonusQty > 0
+        ? `+${totalAdded} ${cfg.shortName} (1 FREE!)`
+        : `+${totalAdded} ${cfg.name}`,
+      cfg.trimColor
+    );
   }
   return { state: s, ok: true, sound: "coin" };
+}
+
+export function upgradeKapilaShop(prev: GameState): ActionResult {
+  const s = cloneState(prev);
+  const depot = s.buildings.find((b) => b.type === "feed_depot");
+  if (!depot) {
+    return { state: prev, ok: false, message: "Kapila Store not found!" };
+  }
+  if (depot.level >= 3) {
+    return { state: prev, ok: false, message: "Kapila Store is already Max Lv.3!" };
+  }
+  const nextLv = (depot.level + 1) as 2 | 3;
+  const cfg = KAPILA_SHOP_LEVELS[nextLv];
+  if (s.coins < cfg.upgradeCost) {
+    return {
+      state: prev,
+      ok: false,
+      message: `Need ₹${cfg.upgradeCost} to upgrade Kapila Store!`,
+    };
+  }
+  s.coins -= cfg.upgradeCost;
+  depot.level = nextLv;
+  const leveledUp = addXp(s, nextLv === 2 ? 60 : 100);
+  moveFarmerTo(s, depot.row, depot.col, `Upgrading ${cfg.name}`);
+  pushPopup(s, depot.row, depot.col, `🛍️ ${cfg.name} Lv.${nextLv}!`, "#FFD166");
+  pushParticles(s, depot.row, depot.col, "sparkle", "#1D56B8", 12);
+  return { state: s, ok: true, sound: leveledUp ? "levelup" : "build" };
+}
+
+export function unlockExpansionZone(
+  prev: GameState,
+  zoneId: ExpansionZoneId
+): ActionResult {
+  const zone = EXPANSION_ZONES.find((z) => z.id === zoneId);
+  if (!zone) {
+    return { state: prev, ok: false, message: "Expansion zone not found!" };
+  }
+  if (prev.unlockedZones.includes(zoneId)) {
+    return { state: prev, ok: false, message: `${zone.name} is already unlocked!` };
+  }
+  if (prev.coins < zone.cost) {
+    return {
+      state: prev,
+      ok: false,
+      message: `Need ₹${zone.cost} to unlock ${zone.name}!`,
+    };
+  }
+
+  const s = cloneState(prev);
+  s.coins -= zone.cost;
+  s.unlockedZones.push(zoneId);
+  const leveledUp = addXp(s, zone.xp);
+  moveFarmerTo(s, zone.centerRow, zone.centerCol, `Expanding ${zone.name}`);
+  pushPopup(
+    s,
+    zone.centerRow,
+    zone.centerCol,
+    `🌾 Expanded ${zone.name}!`,
+    "#FFD166"
+  );
+  pushParticles(s, zone.centerRow, zone.centerCol, "sparkle", "#8DF06B", 14);
+  return { state: s, ok: true, sound: leveledUp ? "levelup" : "build" };
+}
+
+export function claimAmbassadorGift(prev: GameState): ActionResult {
+  if (prev.ambassadorGiftCooldownSec > 0) {
+    return {
+      state: prev,
+      ok: false,
+      message: `Sanjay's next sample gift ready in ${Math.ceil(
+        prev.ambassadorGiftCooldownSec
+      )}s!`,
+    };
+  }
+  const s = cloneState(prev);
+  const giftRotation: FeedId[] = [
+    "milkomore_6000",
+    "milkomore_8000",
+    "buffalo_special",
+    "milkomore_10000",
+  ];
+  const giftFeed = giftRotation[s.totalAmbassadorVisits % giftRotation.length];
+  s.feeds[giftFeed] = (s.feeds[giftFeed] ?? 0) + 1;
+  s.coins += 100;
+  s.ambassadorGiftCooldownSec = AMBASSADOR_GIFT_COOLDOWN_SEC;
+  s.totalAmbassadorVisits += 1;
+  const leveledUp = addXp(s, 25);
+
+  const depot = s.buildings.find((b) => b.type === "feed_depot");
+  const pr = depot ? depot.row + 0.95 : 10;
+  const pc = depot ? depot.col + 0.78 : 13.8;
+  pushPopup(
+    s,
+    pr,
+    pc,
+    `🌟 Sanjay Gift: +1 ${FEEDS[giftFeed].shortName} & ₹100!`,
+    "#FFD166"
+  );
+  pushFlyingIcon(s, pr, pc, "coins", "🎁");
+  pushParticles(s, pr, pc, "sparkle", "#1D56B8", 12);
+  return { state: s, ok: true, sound: leveledUp ? "levelup" : "calf" };
 }
 
 export function buyAnimal(
@@ -1978,7 +2178,7 @@ export function claimTaskReward(prev: GameState, taskId: string): ActionResult {
   s.claimedTaskIds.push(taskId);
   s.coins += def.rewardCoins;
   const leveledUp = addXp(s, def.rewardXp);
-  pushPopup(s, 1, 5, `Quest +₹${def.rewardCoins}!`, "#FFD166");
+  pushPopup(s, 9, 9, `Quest +₹${def.rewardCoins}!`, "#FFD166");
   return { state: s, ok: true, sound: leveledUp ? "levelup" : "coin" };
 }
 
@@ -2179,6 +2379,7 @@ export function pickHelperFeed(state: GameState, animal: Animal): FeedId | null 
       return "buffalo_special";
     }
     const order: FeedId[] = [
+      "milkomore_10000",
       "milkomore_8000",
       "milkomore_6000",
       "milkomore_3000",
@@ -2211,17 +2412,17 @@ export function hireHelper(prev: GameState): ActionResult {
     ...s.helper,
     hired: true,
     level: 1,
-    row: 2.2,
-    col: 5.5,
-    targetRow: 2.2,
-    targetCol: 5.5,
+    row: 10.2,
+    col: 9.5,
+    targetRow: 10.2,
+    targetCol: 9.5,
     taskKind: "idle",
     workCooldownSec: 0,
     statusText: "Ready",
   };
   const leveledUp = addXp(s, 35);
-  pushPopup(s, 2.2, 5.5, "👷 Raju Hired!", "#FFD166");
-  pushParticles(s, 2.2, 5.5, "sparkle", "#1D56B8", 10);
+  pushPopup(s, 10.2, 9.5, "👷 Raju Hired!", "#FFD166");
+  pushParticles(s, 10.2, 9.5, "sparkle", "#1D56B8", 10);
   return { state: s, ok: true, sound: leveledUp ? "levelup" : "calf" };
 }
 
@@ -2265,11 +2466,11 @@ export function toggleWeather(prev: GameState): GameState {
   if (s.weather === "sunny") {
     s.weather = "heatwave";
     s.weatherTimerSec = HEATWAVE_DURATION_SEC;
-    pushPopup(s, 1, 5, "☀️ Summer Heatwave!", "#FF8C42");
+    pushPopup(s, 9, 9, "☀️ Summer Heatwave!", "#FF8C42");
   } else {
     s.weather = "sunny";
     s.weatherTimerSec = SUNNY_DURATION_SEC;
-    pushPopup(s, 1, 5, "🌤️ Sunny Weather", "#4EA832");
+    pushPopup(s, 9, 9, "🌤️ Sunny Weather", "#4EA832");
   }
   return s;
 }

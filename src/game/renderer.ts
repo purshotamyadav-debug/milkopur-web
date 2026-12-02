@@ -1,13 +1,29 @@
-import { BUILDINGS, CROPS, DAIRY_RECIPES, GRID_SIZE } from "./config";
+import {
+  BUILDINGS,
+  CROPS,
+  DAIRY_RECIPES,
+  EXPANSION_ZONES,
+  GRID_SIZE,
+  SANJAY_QUOTES,
+} from "./config";
 import { gridToScreen, TILE_H, TILE_W, type CameraState } from "./iso";
+import { isTileUnlocked } from "./simulation";
 import { spriteAtlas, type SpriteKey } from "./sprites";
-import type { Animal, Building, BuildingType, CropId, GameState } from "./types";
+import type {
+  Animal,
+  Building,
+  BuildingType,
+  CropId,
+  GameState,
+  HoardingMediaState,
+} from "./types";
 
 export interface DragToolCursor {
   x: number;
   y: number;
   emoji: string;
   label: string;
+  bagKey?: SpriteKey;
 }
 
 export interface RenderOptions {
@@ -19,6 +35,10 @@ export interface RenderOptions {
   swipeCrop: CropId | null;
   dragTool: DragToolCursor | null;
   timeSec: number;
+  hoardingMedia: HoardingMediaState;
+  hoardingVideoEl: HTMLVideoElement | null;
+  hoardingCustomImg: HTMLImageElement | null;
+  customAmbassadorImg: HTMLImageElement | null;
 }
 
 function drawDiamond(
@@ -149,7 +169,7 @@ function drawPond(
   h: number,
   t: number
 ) {
-  const { x, y } = gridToScreen(6.5, -1.7, camera, w, h);
+  const { x, y } = gridToScreen(14.5, -1.8, camera, w, h);
   const z = camera.zoom;
   ctx.save();
   ctx.translate(x, y);
@@ -524,8 +544,27 @@ function drawBuilding(
     }
 
     case "feed_depot": {
-      drawSpriteAnchored(ctx, "feed_depot", x, baseY + 6 * z, tw * 1.15);
-      drawSign(ctx, x, y - 50 * z, "Kapila Milkomore", "#1D56B8", "#FFD166");
+      const spriteKey: SpriteKey = b.level >= 2 ? "feed_depot_lv2" : "feed_depot";
+      drawSpriteAnchored(
+        ctx,
+        spriteKey,
+        x,
+        baseY + 6 * z,
+        b.level >= 2 ? tw * 1.32 : tw * 1.15
+      );
+      // Display real Kapila Milkomore bags stacked right outside the shop
+      drawSpriteAnchored(ctx, "bag_milkomore_10000", x - 26 * z, baseY + 8 * z, 15 * z);
+      drawSpriteAnchored(ctx, "bag_milkomore_8000", x - 14 * z, baseY + 12 * z, 15 * z);
+      drawSpriteAnchored(ctx, "bag_milkomore_6000", x + 16 * z, baseY + 12 * z, 15 * z);
+      drawSpriteAnchored(ctx, "bag_buffalo_special", x + 28 * z, baseY + 7 * z, 15 * z);
+
+      const shopTitle =
+        b.level >= 3
+          ? "★ Kapila Flagship Lv.3"
+          : b.level === 2
+            ? "Kapila Kendra Lv.2"
+            : "Kapila Milkomore";
+      drawSign(ctx, x, y - 54 * z, shopTitle, "#1D56B8", "#FFD166");
       break;
     }
 
@@ -820,6 +859,381 @@ function drawVisitor(
   }
 }
 
+function drawBrandAmbassador(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  camera: CameraState,
+  w: number,
+  h: number,
+  t: number,
+  customImg: HTMLImageElement | null
+) {
+  const depot = state.buildings.find((b) => b.type === "feed_depot");
+  const ar = (depot ? depot.row : 9) + 0.95;
+  const ac = (depot ? depot.col : 13) + 0.78;
+  const { x, y } = gridToScreen(ar, ac, camera, w, h);
+  const z = camera.zoom;
+
+  const footY = y + TILE_H * z * 0.72;
+  const breath = Math.sin(t * 2.8);
+  const bob = Math.abs(breath) * 2.6 * z;
+  const scaleX = 1 - breath * 0.015;
+  const scaleY = 1 + breath * 0.025;
+
+  // Royal-blue & gold Kapila Brand Ambassador stage pedestal
+  drawGroundShadow(ctx, x, footY + 2 * z, 18 * z, 9 * z, 0.28);
+  ctx.save();
+  ctx.fillStyle = "#1D56B8";
+  ctx.strokeStyle = "#FFD166";
+  ctx.lineWidth = 2 * z;
+  ctx.beginPath();
+  ctx.ellipse(x, footY, 17 * z, 8 * z, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  const poseIdx = Math.floor(t / 2.2) % 4;
+  const poseKey = `sanjay_pose_${poseIdx}` as SpriteKey;
+  const img =
+    customImg && customImg.complete && customImg.naturalWidth > 0
+      ? customImg
+      : spriteAtlas.get(poseKey) ?? spriteAtlas.get("sanjay_dutt");
+  let topY = footY - 62 * z;
+  if (img) {
+    const aspect = img.height / Math.max(1, img.width);
+    const baseDrawH = 66 * z * scaleY;
+    const drawW = (baseDrawH / Math.max(1, aspect)) * scaleX;
+    const drawH = baseDrawH;
+    ctx.drawImage(img, x - drawW / 2, footY - 2 * z - bob - drawH, drawW, drawH);
+    topY = footY - 2 * z - bob - drawH;
+  }
+
+  // Orbiting subtle golden Kapila star sparkles
+  for (let i = 0; i < 3; i++) {
+    const ang = t * 1.9 + i * ((Math.PI * 2) / 3);
+    const sx = x + Math.cos(ang) * 20 * z;
+    const sy = topY + 14 * z + Math.sin(ang * 1.5) * 4 * z;
+    ctx.fillStyle = i % 2 === 0 ? "#FFD166" : "#FFF9EE";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.2 * z, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawSign(ctx, x, topY - 10 * z, "⭐ Sanjay Dutt · Kapila", "#1D56B8", "#FFD166");
+  if (state.ambassadorGiftCooldownSec <= 0) {
+    drawBadgePill(
+      ctx,
+      x,
+      topY - 30 * z,
+      "🎁 Tap Sanjay: Free Bag!",
+      "#FFD166",
+      "#3E2416",
+      Math.sin(t * 5) * 2.5
+    );
+  } else {
+    const q = SANJAY_QUOTES[Math.floor(t / 4.5) % SANJAY_QUOTES.length];
+    const line = state.lang === "hi" ? q.hi : q.en;
+    drawSign(ctx, x, topY - 29 * z, line, "#FFF9EE", "#1D56B8");
+  }
+}
+
+function drawHighway(
+  ctx: CanvasRenderingContext2D,
+  camera: CameraState,
+  w: number,
+  h: number
+) {
+  const z = camera.zoom;
+  const rTop = GRID_SIZE;
+  const rBot = GRID_SIZE + 1.95;
+  const cLeft = -2.5;
+  const cRight = GRID_SIZE + 2.5;
+
+  const pTL = gridToScreen(rTop, cLeft, camera, w, h);
+  const pTR = gridToScreen(rTop, cRight, camera, w, h);
+  const pBR = gridToScreen(rBot, cRight, camera, w, h);
+  const pBL = gridToScreen(rBot, cLeft, camera, w, h);
+
+  // Subtle shoulder verge
+  const vTL = gridToScreen(rTop - 0.14, cLeft, camera, w, h);
+  const vTR = gridToScreen(rTop - 0.14, cRight, camera, w, h);
+  const vBR = gridToScreen(rBot + 0.16, cRight, camera, w, h);
+  const vBL = gridToScreen(rBot + 0.16, cLeft, camera, w, h);
+
+  ctx.save();
+  ctx.fillStyle = "#8C7858";
+  ctx.beginPath();
+  ctx.moveTo(vTL.x, vTL.y);
+  ctx.lineTo(vTR.x, vTR.y);
+  ctx.lineTo(vBR.x, vBR.y);
+  ctx.lineTo(vBL.x, vBL.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Main smooth 2-lane dark asphalt highway
+  ctx.fillStyle = "#3A3E46";
+  ctx.strokeStyle = "#24272D";
+  ctx.lineWidth = 2 * z;
+  ctx.beginPath();
+  ctx.moveTo(pTL.x, pTL.y);
+  ctx.lineTo(pTR.x, pTR.y);
+  ctx.lineTo(pBR.x, pBR.y);
+  ctx.lineTo(pBL.x, pBL.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Alternating Indian highway kerb blocks along the northern edge
+  const kerbSteps = 28;
+  for (let i = 0; i < kerbSteps; i++) {
+    const c1 = cLeft + ((cRight - cLeft) * i) / kerbSteps;
+    const c2 = cLeft + ((cRight - cLeft) * (i + 1)) / kerbSteps;
+    const k1 = gridToScreen(rTop, c1, camera, w, h);
+    const k2 = gridToScreen(rTop, c2, camera, w, h);
+    ctx.strokeStyle = i % 2 === 0 ? "#FFF9EE" : "#22252A";
+    ctx.lineWidth = 4 * z;
+    ctx.beginPath();
+    ctx.moveTo(k1.x, k1.y);
+    ctx.lineTo(k2.x, k2.y);
+    ctx.stroke();
+  }
+
+  // Yellow shoulder lines
+  ctx.strokeStyle = "#F2C14E";
+  ctx.lineWidth = 2 * z;
+  for (const rOffset of [0.18, 1.77]) {
+    const l1 = gridToScreen(rTop + rOffset, cLeft, camera, w, h);
+    const l2 = gridToScreen(rTop + rOffset, cRight, camera, w, h);
+    ctx.beginPath();
+    ctx.moveTo(l1.x, l1.y);
+    ctx.lineTo(l2.x, l2.y);
+    ctx.stroke();
+  }
+
+  // White dashed center highway lane divider
+  ctx.strokeStyle = "#FFF9EE";
+  ctx.lineWidth = 2.6 * z;
+  for (let c = cLeft + 0.4; c < cRight - 0.6; c += 1.15) {
+    const d1 = gridToScreen(rTop + 0.96, c, camera, w, h);
+    const d2 = gridToScreen(rTop + 0.96, c + 0.58, camera, w, h);
+    ctx.beginPath();
+    ctx.moveTo(d1.x, d1.y);
+    ctx.lineTo(d2.x, d2.y);
+    ctx.stroke();
+  }
+
+  // Indian Yellow-and-White Highway Milestone Marker near Dairy Gate
+  const ms = gridToScreen(rTop + 0.16, 12.6, camera, w, h);
+  ctx.fillStyle = "#FFF9EE";
+  ctx.strokeStyle = "#3E2416";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(ms.x - 14 * z, ms.y - 14 * z, 28 * z, 22 * z, [8 * z, 8 * z, 2, 2]);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#FFD166";
+  ctx.fillRect(ms.x - 13 * z, ms.y - 13 * z, 26 * z, 9 * z);
+  ctx.fillStyle = "#3E2416";
+  ctx.font = `800 ${Math.max(7, Math.round(7 * z))}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText("MILKOPUR", ms.x, ms.y + 4 * z);
+
+  // Kapila Milkomore Village Welcome Arch straddling the highway entrance (col ~ 9.8)
+  const archL = gridToScreen(rTop - 0.05, 8.9, camera, w, h);
+  const archR = gridToScreen(rTop - 0.05, 11.1, camera, w, h);
+  const midX = (archL.x + archR.x) / 2;
+  const midY = (archL.y + archR.y) / 2;
+  const archTopY = midY - 56 * z;
+
+  ctx.strokeStyle = "#7D4427";
+  ctx.lineWidth = 6 * z;
+  ctx.beginPath();
+  ctx.moveTo(archL.x, archL.y);
+  ctx.lineTo(archL.x, archL.y - 54 * z);
+  ctx.moveTo(archR.x, archR.y);
+  ctx.lineTo(archR.x, archR.y - 54 * z);
+  ctx.stroke();
+
+  ctx.fillStyle = "#1D56B8";
+  ctx.strokeStyle = "#FFD166";
+  ctx.lineWidth = 2.4 * z;
+  ctx.beginPath();
+  ctx.roundRect(midX - 68 * z, archTopY - 14 * z, 136 * z, 22 * z, 8 * z);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#FFD166";
+  ctx.font = `900 ${Math.max(8, Math.round(9.5 * z))}px 'Trebuchet MS', sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("MILKOPUR · KAPILA MILKOMORE", midX, archTopY - 3 * z);
+  ctx.restore();
+}
+
+function drawHoarding(
+  ctx: CanvasRenderingContext2D,
+  camera: CameraState,
+  w: number,
+  h: number,
+  opts: RenderOptions
+) {
+  const { x, y } = gridToScreen(GRID_SIZE + 0.25, 6.8, camera, w, h);
+  const z = camera.zoom;
+  const boardW = 172 * z;
+  const boardH = 98 * z;
+  const frameX = x - boardW / 2;
+  const frameY = y - 122 * z;
+
+  ctx.save();
+  // Ground concrete base pads & steel I-beam support pillars
+  drawGroundShadow(ctx, x - 34 * z, y + 6 * z, 14 * z, 7 * z, 0.3);
+  drawGroundShadow(ctx, x + 34 * z, y + 6 * z, 14 * z, 7 * z, 0.3);
+
+  ctx.fillStyle = "#6C727A";
+  ctx.strokeStyle = "#2C3036";
+  ctx.lineWidth = 1.6;
+  ctx.fillRect(x - 42 * z, y - 2 * z, 16 * z, 10 * z);
+  ctx.fillRect(x + 26 * z, y - 2 * z, 16 * z, 10 * z);
+
+  ctx.fillStyle = "#4B525C";
+  ctx.fillRect(x - 37 * z, frameY + boardH - 2 * z, 7 * z, y - (frameY + boardH));
+  ctx.fillRect(x + 30 * z, frameY + boardH - 2 * z, 7 * z, y - (frameY + boardH));
+
+  // Soft warm spotlight cones from top lamps
+  for (const lx of [frameX + boardW * 0.22, frameX + boardW * 0.5, frameX + boardW * 0.78]) {
+    ctx.fillStyle = "#2C3036";
+    ctx.fillRect(lx - 2 * z, frameY - 12 * z, 4 * z, 12 * z);
+    ctx.fillStyle = "#FFD166";
+    ctx.beginPath();
+    ctx.arc(lx, frameY - 12 * z, 3.5 * z, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Outer hoarding metallic frame
+  ctx.fillStyle = "#232832";
+  ctx.strokeStyle = "#FFD166";
+  ctx.lineWidth = 3 * z;
+  ctx.beginPath();
+  ctx.roundRect(frameX - 4 * z, frameY - 4 * z, boardW + 8 * z, boardH + 8 * z, 8 * z);
+  ctx.fill();
+  ctx.stroke();
+
+  // Header brand strip
+  const headerH = 18 * z;
+  ctx.fillStyle = "#1D56B8";
+  ctx.fillRect(frameX, frameY, boardW, headerH);
+  ctx.fillStyle = "#FFD166";
+  ctx.font = `900 ${Math.max(7, Math.round(8.5 * z))}px 'Trebuchet MS', sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("KAPILA MILKOMORE · दूध बहेगा, मुनाफ़ा बढ़ेगा", x, frameY + headerH / 2);
+
+  // Inner clipped creative screen
+  const ix = frameX + 2 * z;
+  const iy = frameY + headerH + 2 * z;
+  const iw = boardW - 4 * z;
+  const ih = boardH - headerH - 4 * z;
+
+  ctx.beginPath();
+  ctx.rect(ix, iy, iw, ih);
+  ctx.clip();
+
+  ctx.fillStyle = "#0F357A";
+  ctx.fillRect(ix, iy, iw, ih);
+
+  let drewLiveVideo = false;
+  if (
+    opts.hoardingMedia.mode === "video" &&
+    opts.hoardingVideoEl &&
+    opts.hoardingVideoEl.readyState >= 2
+  ) {
+    try {
+      ctx.drawImage(opts.hoardingVideoEl, ix, iy, iw, ih);
+      drewLiveVideo = true;
+    } catch {
+      drewLiveVideo = false;
+    }
+  }
+
+  if (drewLiveVideo) {
+    // Live AD badge in corner
+    ctx.fillStyle = "rgba(201, 59, 43, 0.9)";
+    ctx.fillRect(ix + 5 * z, iy + 5 * z, 52 * z, 13 * z);
+    ctx.fillStyle = "#FFF9EE";
+    ctx.font = `900 ${Math.max(6, Math.round(7.5 * z))}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("▶ LIVE AD", ix + 31 * z, iy + 11.5 * z);
+  } else if (
+    opts.hoardingCustomImg &&
+    opts.hoardingCustomImg.complete &&
+    opts.hoardingCustomImg.naturalWidth > 0
+  ) {
+    ctx.drawImage(opts.hoardingCustomImg, ix, iy, iw, ih);
+  } else {
+    // Cycle between Real Sanjay Dutt banner, Kapila Share banner & Real Kapila Bags showcase
+    const slideIdx =
+      opts.hoardingMedia.mode === "static" && opts.hoardingMedia.customKind === null
+        ? (opts.hoardingMedia.staticPresetIndex + Math.floor(opts.timeSec / 7)) % 3
+        : Math.floor(opts.timeSec / 5.5) % 3;
+
+    if (slideIdx === 0) {
+      const sb = spriteAtlas.get("sanjay_banner");
+      if (sb) {
+        ctx.drawImage(sb, ix, iy, iw, ih);
+      }
+    } else if (slideIdx === 1) {
+      const kb = spriteAtlas.get("kapila_banner");
+      if (kb) {
+        ctx.drawImage(kb, ix, iy, iw, ih);
+      }
+    } else {
+      const grad = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+      grad.addColorStop(0, "#123C8C");
+      grad.addColorStop(1, "#0B2457");
+      ctx.fillStyle = grad;
+      ctx.fillRect(ix, iy, iw, ih);
+
+      const bags: SpriteKey[] = [
+        "bag_milkomore_10000",
+        "bag_milkomore_8000",
+        "bag_buffalo_special",
+        "bag_sheetal",
+      ];
+      bags.forEach((bk, idx) => {
+        const bImg = spriteAtlas.get(bk);
+        if (bImg) {
+          const bw2 = 34 * z;
+          const bh2 = (bImg.height / Math.max(1, bImg.width)) * bw2;
+          ctx.drawImage(
+            bImg,
+            ix + 10 * z + idx * 38 * z,
+            iy + ih - bh2 - 14 * z,
+            bw2,
+            bh2
+          );
+        }
+      });
+
+      ctx.fillStyle = "#FFD166";
+      ctx.font = `900 ${Math.max(6, Math.round(7.5 * z))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("MILKOMORE 10000 · 8000 · BUFFALO+ · SHEETAL", ix + iw / 2, iy + ih - 7 * z);
+    }
+  }
+
+  ctx.restore();
+
+  drawBadgePill(
+    ctx,
+    x,
+    frameY - 22 * z,
+    "📺 Tap Ad Board (Video / Static)",
+    "#FFD166",
+    "#3E2416",
+    Math.sin(opts.timeSec * 3.4) * 2
+  );
+}
+
 function drawMilkVan(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -828,23 +1242,34 @@ function drawMilkVan(
   h: number,
   t: number
 ) {
-  const vanRow = 12.1;
+  const vanRow = GRID_SIZE + 0.75;
   const vanCol =
     state.milkVan.phase === "departing"
-      ? 9.4 - state.milkVan.progress * 11
-      : 9.4;
+      ? 14.2 - state.milkVan.progress * 17
+      : 14.2;
   const { x, y } = gridToScreen(vanRow, vanCol, camera, w, h);
   const z = camera.zoom;
   const vy = y + 26 * z;
 
+  if (state.milkVan.phase === "departing") {
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 4 + i * 0.35) % 1;
+      ctx.fillStyle = `rgba(240, 240, 240, ${(1 - p) * 0.6})`;
+      ctx.beginPath();
+      ctx.arc(x + 28 * z + p * 18 * z, vy - (8 + p * 14) * z, (3 + p * 4) * z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   drawGroundShadow(ctx, x, vy - 2 * z, 32 * z, 15 * z, 0.25);
   drawSpriteAnchored(ctx, "milk_van", x, vy, 86 * z);
+  drawSign(ctx, x, vy - 50 * z, "KAPILA MILKOMORE VAN", "#1D56B8", "#FFD166");
 
   if (state.milkVan.phase === "arrived_reward") {
     drawBadgePill(
       ctx,
       x,
-      vy - 62 * z,
+      vy - 72 * z,
       `🪙 Tap Van +₹${state.milkVan.pendingRewardCoins}`,
       "#FFD166",
       "#3E2416",
@@ -893,19 +1318,23 @@ export function renderWorld(
 
   drawPond(ctx, camera, width, height, opts.timeSec);
 
-  // Dirt village lane along row 12
-  for (let col = -1; col <= GRID_SIZE + 1; col++) {
-    const roadPos = gridToScreen(GRID_SIZE, col, camera, width, height);
-    drawDiamond(ctx, roadPos.x, roadPos.y, tw, th, "#E0BC82", "#C79E61", 1);
-  }
+  // Paved 2-lane Kapila Highway along row GRID_SIZE (row 20)
+  drawHighway(ctx, camera, width, height);
 
-  // 12x12 Farm isometric grass meadow
+  // 20x20 Expandable Farm isometric grass meadow
   const showGrid = Boolean(opts.buildModeType || opts.swipeCrop || opts.moveMode);
   for (let row = 0; row < GRID_SIZE; row++) {
     for (let col = 0; col < GRID_SIZE; col++) {
       const { x, y } = gridToScreen(row, col, camera, width, height);
+      const unlocked = isTileUnlocked(state, row, col);
       const checker = (row + col) % 2 === 0;
-      const tileColor = checker ? "#63BF40" : "#58B337";
+      const tileColor = unlocked
+        ? checker
+          ? "#63BF40"
+          : "#58B337"
+        : checker
+          ? "#4B8F32"
+          : "#44832C";
       drawDiamond(
         ctx,
         x,
@@ -913,10 +1342,14 @@ export function renderWorld(
         tw,
         th,
         tileColor,
-        showGrid ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.08)",
+        unlocked
+          ? showGrid
+            ? "rgba(255,255,255,0.34)"
+            : "rgba(255,255,255,0.08)"
+          : "rgba(255,220,120,0.16)",
         1
       );
-      if ((row * 7 + col * 13) % 5 === 0) {
+      if (unlocked && (row * 7 + col * 13) % 5 === 0) {
         ctx.fillStyle = "rgba(255, 249, 175, 0.7)";
         ctx.beginPath();
         ctx.arc(x - 6 * camera.zoom, y + th * 0.45, 2 * camera.zoom, 0, Math.PI * 2);
@@ -930,7 +1363,8 @@ export function renderWorld(
     const { row, col } = opts.hoverTile;
     if (row >= 0 && col >= 0 && row < GRID_SIZE && col < GRID_SIZE) {
       const { x, y } = gridToScreen(row, col, camera, width, height);
-      const occupied = state.buildings.some((b) => b.row === row && b.col === col);
+      const locked = !isTileUnlocked(state, row, col);
+      const occupied = locked || state.buildings.some((b) => b.row === row && b.col === col);
       if (opts.buildModeType || opts.movingBuildingId) {
         drawDiamond(
           ctx,
@@ -943,32 +1377,46 @@ export function renderWorld(
           2.5
         );
       } else {
-        drawDiamond(ctx, x, y, tw, th, "rgba(255, 249, 238, 0.16)", "#FFF9EE", 1.4);
+        drawDiamond(
+          ctx,
+          x,
+          y,
+          tw,
+          th,
+          locked ? "rgba(255, 209, 102, 0.24)" : "rgba(255, 249, 238, 0.16)",
+          locked ? "#FFD166" : "#FFF9EE",
+          1.4
+        );
       }
     }
   }
 
-  // Decorative forest trees bordering perimeter
+  // Decorative forest trees bordering outer 20x20 perimeter
   for (const [tr, tc, seed] of [
-    [-1.1, 1.5, 1],
-    [-1.1, 4.0, 2],
-    [-1.1, 7.5, 3],
-    [-1.1, 10.5, 4],
-    [1.8, -1.2, 5],
-    [9.2, -1.2, 6],
+    [-1.4, 2.5, 1],
+    [-1.4, 8.5, 2],
+    [-1.4, 15.5, 3],
+    [3.5, -1.4, 4],
+    [10.5, -1.4, 5],
+    [17.5, -1.4, 6],
+    [4.5, 20.8, 7],
+    [13.5, 20.8, 8],
   ]) {
     const tp = gridToScreen(tr, tc, camera, width, height);
-    drawDecorTree(ctx, tp.x, tp.y + th * 0.5, camera.zoom * 0.9, opts.timeSec, seed);
+    drawDecorTree(ctx, tp.x, tp.y + th * 0.5, camera.zoom * 0.92, opts.timeSec, seed);
   }
 
-  // Depth sort buildings + farmer + helper + visitor
+  // Depth sort buildings + farmer + helper + visitor + Real Sanjay Dutt Ambassador
   const sorted = [...state.buildings].sort((a, b) => a.row + a.col - (b.row + b.col));
   const farmerDepth = state.farmer.row + state.farmer.col;
   const helperDepth = state.helper.hired ? state.helper.row + state.helper.col : 999;
   const visitorDepth = state.visitor ? state.visitor.row + state.visitor.col : 999;
+  const depot = state.buildings.find((b) => b.type === "feed_depot");
+  const ambDepth = (depot ? depot.row : 9) + 0.95 + ((depot ? depot.col : 13) + 0.78);
   let farmerDrawn = false;
   let helperDrawn = false;
   let visitorDrawn = false;
+  let ambDrawn = false;
 
   for (const b of sorted) {
     const bd = b.row + b.col;
@@ -984,6 +1432,18 @@ export function renderWorld(
       drawVisitor(ctx, state, camera, width, height, opts.timeSec);
       visitorDrawn = true;
     }
+    if (!ambDrawn && ambDepth < bd) {
+      drawBrandAmbassador(
+        ctx,
+        state,
+        camera,
+        width,
+        height,
+        opts.timeSec,
+        opts.customAmbassadorImg
+      );
+      ambDrawn = true;
+    }
     drawBuilding(ctx, b, state, camera, width, height, opts);
   }
   if (!farmerDrawn) drawFarmer(ctx, state, camera, width, height, opts.timeSec);
@@ -993,7 +1453,38 @@ export function renderWorld(
   if (!visitorDrawn && state.visitor) {
     drawVisitor(ctx, state, camera, width, height, opts.timeSec);
   }
+  if (!ambDrawn) {
+    drawBrandAmbassador(
+      ctx,
+      state,
+      camera,
+      width,
+      height,
+      opts.timeSec,
+      opts.customAmbassadorImg
+    );
+  }
 
+  // Locked expansion zone signposts
+  for (const zone of EXPANSION_ZONES) {
+    if (state.unlockedZones.includes(zone.id)) continue;
+    const zPos = gridToScreen(zone.centerRow, zone.centerCol, camera, width, height);
+    const label =
+      state.lang === "hi"
+        ? `🔒 खोलें: ${zone.nameHi} · ₹${zone.cost}`
+        : `🔒 Expand ${zone.name} · ₹${zone.cost}`;
+    drawBadgePill(
+      ctx,
+      zPos.x,
+      zPos.y,
+      label,
+      "#FFF4CC",
+      "#4E2F1E",
+      Math.sin(opts.timeSec * 3 + zone.centerCol) * 2
+    );
+  }
+
+  drawHoarding(ctx, camera, width, height, opts);
   drawMilkVan(ctx, state, camera, width, height, opts.timeSec);
 
   // Ambient butterflies fluttering over meadow
@@ -1093,10 +1584,17 @@ export function renderWorld(
     ctx.arc(opts.dragTool.x, opts.dragTool.y - 22, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.font = "22px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(opts.dragTool.emoji, opts.dragTool.x, opts.dragTool.y - 22);
+    const bagImg = opts.dragTool.bagKey ? spriteAtlas.get(opts.dragTool.bagKey) : null;
+    if (bagImg) {
+      const bw = 28;
+      const bh = (bagImg.height / Math.max(1, bagImg.width)) * bw;
+      ctx.drawImage(bagImg, opts.dragTool.x - bw / 2, opts.dragTool.y - 22 - bh / 2, bw, bh);
+    } else {
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(opts.dragTool.emoji, opts.dragTool.x, opts.dragTool.y - 22);
+    }
     ctx.restore();
   }
 

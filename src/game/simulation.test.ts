@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   buyAnimal,
+  buyFeed,
   calculateMilkPricePerLiter,
+  claimAmbassadorGift,
   clearObstacle,
   collectAllCrafts,
   collectRoadsideCrate,
@@ -12,9 +14,12 @@ import {
   feedAnimal,
   feedCalfStarter,
   fulfillOrder,
+  getEffectiveFeedCost,
+  getKapilaShopLevel,
   graduateCalf,
   harvestCrop,
   hireHelper,
+  isTileUnlocked,
   listRoadsideCrate,
   milkAnimal,
   moveBuilding,
@@ -26,7 +31,9 @@ import {
   startBreeding,
   tickSimulation,
   trashOrder,
+  unlockExpansionZone,
   upgradeHelper,
+  upgradeKapilaShop,
   upgradeStorage,
 } from "./simulation";
 
@@ -167,15 +174,15 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
 
   it("Moving buildings and clearing obstacles work cleanly", () => {
     let state = createInitialGameState();
-    const moved = moveBuilding(state, "b_neem_1", 2, 2);
+    const moved = moveBuilding(state, "b_neem_1", 10, 6);
     expect(moved.ok).toBe(true);
     state = moved.state;
-    expect(state.buildings.find((b) => b.id === "b_neem_1")?.row).toBe(2);
+    expect(state.buildings.find((b) => b.id === "b_neem_1")?.row).toBe(10);
 
     const cleared = clearObstacle(state, "obs_1");
     expect(cleared.ok).toBe(true);
     state = cleared.state;
-    const built = placeBuilding(state, "deco_marigold", 0, 1);
+    const built = placeBuilding(state, "deco_marigold", 8, 5);
     expect(built.ok).toBe(true);
   });
 
@@ -196,10 +203,10 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
 
   it("Breeding + 2x Milkomore Calf Starter + graduation yields a Champion adult", () => {
     let state = createInitialGameState();
-    const shedRes = placeBuilding(state, "shed", 2, 6);
+    const shedRes = placeBuilding(state, "shed", 10, 10);
     expect(shedRes.ok).toBe(true);
     state = shedRes.state;
-    const newShed = state.buildings.find((b) => b.row === 2 && b.col === 6)!;
+    const newShed = state.buildings.find((b) => b.row === 10 && b.col === 10)!;
 
     const breedRes = startBreeding(state, "b_nursery_1", "gir", true);
     expect(breedRes.ok).toBe(true);
@@ -230,8 +237,8 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     expect(fed.ok).toBe(true);
     expect(fed.state.feeds.milkomore_6000).toBe(1);
 
-    const shed2 = placeBuilding(fed.state, "shed", 2, 7).state;
-    const newShed = shed2.buildings.find((b) => b.row === 2 && b.col === 7)!;
+    const shed2 = placeBuilding(fed.state, "shed", 10, 11).state;
+    const newShed = shed2.buildings.find((b) => b.row === 10 && b.col === 11)!;
     const bought = buyAnimal(shed2, "hf", newShed.id);
     expect(bought.ok).toBe(true);
     expect(bought.state.animals.some((a) => a.breed === "hf")).toBe(true);
@@ -245,7 +252,7 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     expect(state.helper.hired).toBe(true);
     expect(state.coins).toBe(700);
 
-    // Tick enough seconds for Raju to walk to Shed (4,4), milk Lakshmi, and feed Gauri
+    // Tick enough seconds for Raju to walk to Shed (12,8), milk Lakshmi, and feed Gauri
     for (let i = 0; i < 45; i++) {
       state = tickSimulation(state, 0.25);
     }
@@ -255,7 +262,7 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     expect(state.helper.totalFedByHelper).toBeGreaterThanOrEqual(1);
 
     const gauri = state.animals.find((a) => a.id === "ani_1")!;
-    expect(gauri.activeFeed).toBe("milkomore_8000");
+    expect(gauri.activeFeed).toBe("milkomore_10000");
   });
 
   it("Helper configuration toggles and Lv.2 upgrade work cleanly", () => {
@@ -271,5 +278,65 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     const up = upgradeHelper(state);
     expect(up.ok).toBe(true);
     expect(up.state.helper.level).toBe(2);
+  });
+
+  it("Milkomore 10000 produces strictly more milk & fat than Milkomore 8000", () => {
+    const base = createInitialGameState();
+    const gauri = base.animals.find((a) => a.id === "ani_1")!;
+    const out8000 = computeMilkOutput(gauri, "milkomore_8000", "sunny", false);
+    const out10000 = computeMilkOutput(gauri, "milkomore_10000", "sunny", false);
+
+    expect(out10000.liters).toBeGreaterThan(out8000.liters);
+    expect(out10000.fat).toBeGreaterThan(out8000.fat);
+  });
+
+  it("Farm Expansion blocks building on locked zones and unlocks tiles on purchase", () => {
+    let state = createInitialGameState();
+    expect(isTileUnlocked(state, 10, 2)).toBe(false);
+    const blocked = placeBuilding(state, "fodder_plot", 10, 2);
+    expect(blocked.ok).toBe(false);
+
+    const exp = unlockExpansionZone(state, "west_meadow");
+    expect(exp.ok).toBe(true);
+    state = exp.state;
+    expect(isTileUnlocked(state, 10, 2)).toBe(true);
+
+    const placed = placeBuilding(state, "fodder_plot", 10, 2);
+    expect(placed.ok).toBe(true);
+  });
+
+  it("Upgrading Kapila Milkomore Shop applies 10%/20% discounts and Lv.3 bonus sack", () => {
+    let state = createInitialGameState();
+    state.coins = 5000;
+    expect(getKapilaShopLevel(state)).toBe(1);
+    const baseCost = getEffectiveFeedCost(state, "milkomore_6000", 1);
+    expect(baseCost).toBe(110);
+
+    state = upgradeKapilaShop(state).state;
+    expect(getKapilaShopLevel(state)).toBe(2);
+    expect(getEffectiveFeedCost(state, "milkomore_6000", 1)).toBe(99);
+
+    state = upgradeKapilaShop(state).state;
+    expect(getKapilaShopLevel(state)).toBe(3);
+    expect(getEffectiveFeedCost(state, "milkomore_6000", 1)).toBe(88);
+
+    const beforeQty = state.feeds.milkomore_6000;
+    state = buyFeed(state, "milkomore_6000", 3).state;
+    // Lv.3 grants +1 FREE bonus sack when buying 3
+    expect(state.feeds.milkomore_6000).toBe(beforeQty + 4);
+  });
+
+  it("Sanjay Dutt Brand Ambassador gift grants coins, free Milkomore bag, and enforces cooldown", () => {
+    let state = createInitialGameState();
+    const prevCoins = state.coins;
+    const claimed = claimAmbassadorGift(state);
+    expect(claimed.ok).toBe(true);
+    state = claimed.state;
+    expect(state.coins).toBe(prevCoins + 100);
+    expect(state.totalAmbassadorVisits).toBe(1);
+    expect(state.ambassadorGiftCooldownSec).toBeGreaterThan(0);
+
+    const retry = claimAmbassadorGift(state);
+    expect(retry.ok).toBe(false);
   });
 });

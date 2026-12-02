@@ -9,6 +9,7 @@ interface TopHudProps {
   onToggleLang: () => void;
   onToggleMute: () => void;
   onOpenGuide: () => void;
+  onOpenAmbassador: () => void;
   onOpenStorage: (tab: "silo" | "barn") => void;
   onClaimTask: (taskId: string) => void;
   onReset: () => void;
@@ -21,6 +22,7 @@ export function TopHud({
   onToggleLang,
   onToggleMute,
   onOpenGuide,
+  onOpenAmbassador,
   onOpenStorage,
   onClaimTask,
   onReset,
@@ -42,9 +44,20 @@ export function TopHud({
   return (
     <header className="hud-top">
       <div className="hud-group">
-        <div className="brand-badge">
-          <strong>{t.brandTitle}</strong>
-          <span>{t.brandSub}</span>
+        <div
+          className="brand-badge clickable"
+          onClick={onOpenAmbassador}
+          title="Kapila Milkomore Brand Hub & Knowledge"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}kapila/logo.png`}
+            alt="Kapila Milkomore"
+            className="brand-logo"
+          />
+          <div>
+            <strong>{t.brandTitle}</strong>
+            <span>{t.brandSub}</span>
+          </div>
         </div>
 
         <div className="stat-pill">
@@ -132,6 +145,10 @@ export function TopHud({
 
         <button type="button" className="hud-btn" onClick={onToggleMute}>
           {state.muted ? "🔇" : "🔊"}
+        </button>
+
+        <button type="button" className="hud-btn" onClick={onOpenAmbassador}>
+          📖 {t.kapilaHub}
         </button>
 
         <button type="button" className="hud-btn" onClick={onOpenGuide}>

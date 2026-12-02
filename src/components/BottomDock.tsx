@@ -11,6 +11,8 @@ export type ModalKind =
   | "barn"
   | "nursery"
   | "helper"
+  | "hoarding"
+  | "ambassador"
   | "guide"
   | null;
 
@@ -49,6 +51,7 @@ export function BottomDock({
   ).length;
   const soldCrates = state.roadsideCrates.filter((c) => c.status === "sold").length;
   const readyCalves = state.calves.filter((c) => c.stage >= 2).length;
+  const giftReady = state.ambassadorGiftCooldownSec <= 0;
 
   return (
     <>
@@ -103,6 +106,25 @@ export function BottomDock({
       </div>
 
       <div className="dock-corner-right">
+        <button
+          type="button"
+          className="dock-btn"
+          onClick={() => onOpenModal("hoarding")}
+          title="Kapila Highway Video / Static Hoarding"
+        >
+          📺 {t.hoarding}
+        </button>
+
+        <button
+          type="button"
+          className="dock-btn blue"
+          onClick={() => onOpenModal("ambassador")}
+          title="Sanjay Dutt Brand Ambassador & Kapila Knowledge"
+        >
+          🌟 {t.ambassador}
+          {giftReady && <span className="badge-dot">🎁</span>}
+        </button>
+
         <button
           type="button"
           className={`dock-btn ${state.helper.hired ? "active" : ""}`}

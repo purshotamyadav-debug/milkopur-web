@@ -11,9 +11,25 @@ export type FeedId =
   | "milkomore_3000"
   | "milkomore_6000"
   | "milkomore_8000"
+  | "milkomore_10000"
   | "buffalo_special"
   | "sheetal_pellet"
   | "calf_starter";
+
+export type ExpansionZoneId =
+  | "west_meadow"
+  | "east_meadow"
+  | "north_west"
+  | "north_east";
+
+export interface HoardingMediaState {
+  mode: "video" | "static";
+  videoPresetIndex: number;
+  staticPresetIndex: number;
+  customUrl: string | null;
+  customKind: "video" | "static" | null;
+  customLabel: string | null;
+}
 
 export type DairyProductId = "dahi" | "lassi" | "paneer" | "ghee" | "pedha";
 
@@ -191,6 +207,7 @@ export type HelperFeedPreference =
   | "milkomore_3000"
   | "milkomore_6000"
   | "milkomore_8000"
+  | "milkomore_10000"
   | "buffalo_special"
   | "sheetal_pellet";
 
@@ -270,6 +287,9 @@ export interface GameState {
   farmer: FarmerActor;
   helper: HelperActor;
   milkVan: MilkVanActor;
+  unlockedZones: ExpansionZoneId[];
+  ambassadorGiftCooldownSec: number;
+  totalAmbassadorVisits: number;
   nextId: number;
   lastSavedAt: number;
 }

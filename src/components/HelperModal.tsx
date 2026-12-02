@@ -19,6 +19,7 @@ interface HelperModalProps {
 
 const FEED_OPTIONS: Array<{ id: HelperFeedPreference; label: string }> = [
   { id: "smart_best", label: "⭐ Smart Best (Heatwave & Breed Aware)" },
+  { id: "milkomore_10000", label: "Milkomore 10000 (Top Flagship)" },
   { id: "milkomore_8000", label: "Milkomore 8000" },
   { id: "milkomore_6000", label: "Milkomore 6000" },
   { id: "milkomore_3000", label: "Milkomore 3000" },
@@ -51,7 +52,7 @@ export function HelperModal({
             <div className="card">
               <strong>Hire an Automated Farm Helper!</strong>
               <p style={{ margin: 0, fontSize: 13 }}>
-                Hire <b>Raju</b> to physically walk between your 3D Cattle Sheds:
+                Hire <b>Raju</b> to physically walk between your Cattle Sheds:
               </p>
               <ul style={{ margin: "4px 0", paddingLeft: 18, fontSize: 13 }}>
                 <li>

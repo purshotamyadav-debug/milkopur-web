@@ -11,6 +11,7 @@ const SHED_FEEDS: FeedId[] = [
   "milkomore_3000",
   "milkomore_6000",
   "milkomore_8000",
+  "milkomore_10000",
   "buffalo_special",
   "sheetal_pellet",
 ];
@@ -172,12 +173,17 @@ export function ShedModal({
                           style={{ background: fcfg.color }}
                           onClick={() => onFeedAnimal(animal.id, fid)}
                         >
-                          <span>
-                            {fcfg.name} ({qty})
-                          </span>
-                          <span style={{ opacity: 0.92, fontSize: 10 }}>
-                            → {preview.liters}L · {preview.fat}% Fat
-                          </span>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <img src={fcfg.bagImage} alt={fcfg.name} className="chip-bag-img" />
+                            <div>
+                              <div>
+                                {fcfg.name} ({qty})
+                              </div>
+                              <div style={{ opacity: 0.92, fontSize: 10 }}>
+                                → {preview.liters}L · {preview.fat}% Fat
+                              </div>
+                            </div>
+                          </div>
                         </button>
                       );
                     })}
