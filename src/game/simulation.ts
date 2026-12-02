@@ -558,7 +558,7 @@ export function createInitialGameState(): GameState {
       mkStatic("obs_1", "obstacle_bush", 8, 5, now),
       mkStatic("obs_2", "obstacle_bush", 11, 4, now),
       mkStatic("obs_3", "obstacle_rock", 19, 4, now),
-      mkStatic("obs_4", "obstacle_bush", 22, 5, now),
+      mkStatic("obs_4", "obstacle_bush", 22, 7, now),
       mkStatic("obs_5", "obstacle_rock", 8, 19, now),
       mkStatic("obs_6", "obstacle_bush", 15, 19, now),
       // Scenic wild obstacles inside locked expansion zones

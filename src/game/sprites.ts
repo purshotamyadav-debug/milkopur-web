@@ -37,7 +37,11 @@ export type SpriteKey =
   | "bag_sheetal"
   | "bag_calf_feed"
   | "bag_supreme"
-  | "bag_dairy_bypass";
+  | "bag_dairy_bypass"
+  | "visitor_chacha"
+  | "visitor_kavita"
+  | "visitor_chotu"
+  | "visitor_dadi";
 
 const SPRITE_PATHS: Record<SpriteKey, string> = {
   farmhouse: "sprites/farmhouse.png",
@@ -79,7 +83,22 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   bag_calf_feed: "kapila/bag_calf_feed.png",
   bag_supreme: "kapila/bag_supreme.png",
   bag_dairy_bypass: "kapila/bag_dairy_bypass.png",
+  visitor_chacha: "sprites/visitor_chacha.svg",
+  visitor_kavita: "sprites/visitor_kavita.svg",
+  visitor_chotu: "sprites/visitor_chotu.svg",
+  visitor_dadi: "sprites/visitor_dadi.svg",
 };
+
+export function getVisitorSpriteKey(name: string, avatarEmoji?: string): SpriteKey {
+  if (name === "Kavita Didi" || avatarEmoji === "👩🏽") return "visitor_kavita";
+  if (name === "Chotu" || avatarEmoji === "👦🏽") return "visitor_chotu";
+  if (name === "Dadi Maa" || avatarEmoji === "👵🏽") return "visitor_dadi";
+  return "visitor_chacha";
+}
+
+export function getVisitorSpritePath(name: string, avatarEmoji?: string): string {
+  return `${import.meta.env.BASE_URL}${SPRITE_PATHS[getVisitorSpriteKey(name, avatarEmoji)]}`;
+}
 
 class SpriteAtlas {
   private images: Partial<Record<SpriteKey, HTMLImageElement>> = {};

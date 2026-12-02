@@ -16,6 +16,7 @@ import { farmAudio } from "./game/audio";
 import {
   EXPANSION_ZONES,
   GRID_SIZE,
+  HOARDING_POS,
   KAPILA_HOARDING_VIDEOS,
 } from "./game/config";
 import { gridToScreen, screenToGrid, type CameraState } from "./game/iso";
@@ -399,7 +400,7 @@ export function App() {
 
     // 1. Screen-space hit check for Highway Hoarding Billboard
     if (!buildModeType && !moveMode) {
-      const hPos = gridToScreen(GRID_SIZE + 0.25, 6.2, cameraRef.current, vpW, vpH);
+      const hPos = gridToScreen(HOARDING_POS.row, HOARDING_POS.col, cameraRef.current, vpW, vpH);
       if (
         Math.abs(sx - hPos.x) <= 95 * z &&
         sy >= hPos.y - 148 * z &&
@@ -423,6 +424,21 @@ export function App() {
         setSelectedBuildingId(null);
         setActiveModal("ambassador");
         return;
+      }
+
+      // 3. Screen-space hit check for waiting full-body human Farm Visitor
+      const vNow = stateRef.current.visitor;
+      if (vNow && vNow.phase === "waiting") {
+        const vPos = gridToScreen(vNow.row, vNow.col, cameraRef.current, vpW, vpH);
+        if (
+          Math.abs(sx - vPos.x) <= 30 * z &&
+          sy >= vPos.y - 62 * z &&
+          sy <= vPos.y + 38 * z
+        ) {
+          setSelectedBuildingId(null);
+          setVisitorOpen(true);
+          return;
+        }
       }
     }
 

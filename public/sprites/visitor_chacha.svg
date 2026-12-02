@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="220" viewBox="0 0 120 220">
+  <defs>
+    <linearGradient id="skinC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E79E68"/>
+      <stop offset="100%" stop-color="#C87542"/>
+    </linearGradient>
+    <linearGradient id="hairC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2F4F8"/>
+      <stop offset="100%" stop-color="#CBD2DC"/>
+    </linearGradient>
+    <linearGradient id="kurtaC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5DF"/>
+      <stop offset="100%" stop-color="#E6D2AE"/>
+    </linearGradient>
+    <linearGradient id="vestC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8A6B3F"/>
+      <stop offset="100%" stop-color="#5C4424"/>
+    </linearGradient>
+    <linearGradient id="dhotiC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7E6"/>
+      <stop offset="100%" stop-color="#DEC8A2"/>
+    </linearGradient>
+    <linearGradient id="steelC" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9BA8B4"/>
+      <stop offset="40%" stop-color="#EEF4FA"/>
+      <stop offset="100%" stop-color="#768491"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Right raised arm waving friendly hello -->
+  <path d="M36 74 C22 68, 17 56, 20 43 C21 39, 28 39, 29 44 C29 53, 33 58, 41 62 Z" fill="url(#kurtaC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <ellipse cx="22" cy="40" rx="6" ry="7" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Feet & leather sandals -->
+  <path d="M38 197 Q46 193 52 199 L51 209 Q42 212 33 207 Q31 201 38 197 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.5"/>
+  <path d="M39 197 Q45 195 50 198 L49 203 Q43 202 38 202 Z" fill="url(#skinC)" stroke="#4B2512" stroke-width="1.8"/>
+  <path d="M68 198 Q77 195 83 201 L82 210 Q72 213 64 208 Q63 202 68 198 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.5"/>
+  <path d="M69 198 Q75 196 80 199 L79 204 Q73 203 68 203 Z" fill="url(#skinC)" stroke="#4B2512" stroke-width="1.8"/>
+
+  <!-- Ankles -->
+  <rect x="42" y="182" width="11" height="18" rx="4" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+  <rect x="67" y="182" width="11" height="18" rx="4" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Draped dhoti -->
+  <path d="M37 124 L82 124 L86 184 Q74 188 63 185 L60 154 L56 185 Q45 188 35 183 Z" fill="url(#dhotiC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M58 126 Q62 152 60 174 M47 132 Q48 158 46 180 M72 132 Q74 158 75 180" fill="none" stroke="#BBA27A" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Kurta sleeves & bottom hem -->
+  <path d="M35 110 L84 110 L86 135 Q60 140 33 134 Z" fill="url(#kurtaC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Left arm holding shiny steel milk can -->
+  <path d="M81 74 C92 78, 97 94, 94 111 L85 112 C86 98, 83 89, 75 84 Z" fill="url(#kurtaC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M87 110 C90 110, 94 114, 94 121 L86 123 C84 119, 84 112, 87 110 Z" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Steel Milk Can -->
+  <path d="M79 124 C79 117, 98 117, 98 124" fill="none" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M81 128 L96 128 L100 140 L100 165 Q89 170 77 165 L77 140 Z" fill="url(#steelC)" stroke="#4B2512" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="81" y="123" width="15" height="6" rx="2" fill="#DCE6F0" stroke="#4B2512" stroke-width="2.2"/>
+  <line x1="80" y1="142" x2="97" y2="142" stroke="#64748B" stroke-width="1.8"/>
+
+  <!-- Nehru Vest / Waistcoat -->
+  <path d="M40 65 Q60 61 79 65 L83 121 Q60 126 36 121 Z" fill="url(#vestC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Kurta V-neck & collar -->
+  <path d="M49 62 L60 80 L70 62 Z" fill="url(#kurtaC)" stroke="#4B2512" stroke-width="2.2"/>
+  <path d="M47 59 Q60 65 72 59 L71 66 Q60 72 48 66 Z" fill="#FFFDF5" stroke="#4B2512" stroke-width="2.2"/>
+  <!-- Brass vest buttons -->
+  <line x1="60" y1="79" x2="60" y2="122" stroke="#4B2512" stroke-width="1.8"/>
+  <circle cx="63" cy="87" r="2.2" fill="#FFD166" stroke="#4B2512" stroke-width="1.2"/>
+  <circle cx="63" cy="99" r="2.2" fill="#FFD166" stroke="#4B2512" stroke-width="1.2"/>
+  <circle cx="63" cy="111" r="2.2" fill="#FFD166" stroke="#4B2512" stroke-width="1.2"/>
+
+  <!-- Neck -->
+  <rect x="52" y="51" width="16" height="13" rx="5" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Ears -->
+  <ellipse cx="38" cy="37" rx="4.5" ry="6.5" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+  <ellipse cx="81" cy="37" rx="4.5" ry="6.5" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Head -->
+  <ellipse cx="60" cy="34" rx="21" ry="22" fill="url(#skinC)" stroke="#4B2512" stroke-width="2.8"/>
+
+  <!-- Warm cheeks -->
+  <ellipse cx="47" cy="40" rx="4" ry="2.2" fill="#DF7857" opacity="0.45"/>
+  <ellipse cx="73" cy="40" rx="4" ry="2.2" fill="#DF7857" opacity="0.45"/>
+
+  <!-- Silver hair & neat sideburn -->
+  <path d="M38 30 C37 14, 49 8, 61 9 C74 10, 82 18, 81 31 C76 23, 66 20, 56 21 C48 22, 43 26, 38 30 Z" fill="url(#hairC)" stroke="#4B2512" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M47 16 Q60 12 72 17" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Bushy silver eyebrows -->
+  <path d="M46 27 Q51 24 55 27" fill="none" stroke="#F4F6F9" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M65 27 Q69 24 74 27" fill="none" stroke="#F4F6F9" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Friendly Eyes -->
+  <ellipse cx="51" cy="33" rx="3.4" ry="4" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="51.8" cy="33.5" r="2.2" fill="#3B1E0D"/>
+  <circle cx="52.6" cy="32.4" r="0.9" fill="#FFFFFF"/>
+
+  <ellipse cx="69" cy="33" rx="3.4" ry="4" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="69.8" cy="33.5" r="2.2" fill="#3B1E0D"/>
+  <circle cx="70.6" cy="32.4" r="0.9" fill="#FFFFFF"/>
+
+  <!-- Nose -->
+  <path d="M60 33 Q63 39 59 41" fill="none" stroke="#8C4823" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Cheerful Handlebar White Mustache -->
+  <path d="M60 42 C54 40, 46 43, 44 47 C48 48, 55 46, 60 44 C65 46, 72 48, 76 47 C74 43, 66 40, 60 42 Z" fill="#F8FAFC" stroke="#4B2512" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Smile under mustache -->
+  <path d="M54 48 Q60 52 66 48" fill="none" stroke="#4B2512" stroke-width="2" stroke-linecap="round"/>
+</svg>

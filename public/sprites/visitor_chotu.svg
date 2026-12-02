@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115" height="205" viewBox="0 0 115 205">
+  <defs>
+    <linearGradient id="skinCh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAA774"/>
+      <stop offset="100%" stop-color="#CB7C48"/>
+    </linearGradient>
+    <linearGradient id="hairCh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D1D17"/>
+      <stop offset="100%" stop-color="#170E0A"/>
+    </linearGradient>
+    <linearGradient id="shirtCh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35BDB4"/>
+      <stop offset="100%" stop-color="#1A827C"/>
+    </linearGradient>
+    <linearGradient id="shortsCh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7B27B"/>
+      <stop offset="100%" stop-color="#A8824B"/>
+    </linearGradient>
+    <linearGradient id="steelCh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9CA8B5"/>
+      <stop offset="45%" stop-color="#EEF4FA"/>
+      <stop offset="100%" stop-color="#768491"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Right cheerful waving arm -->
+  <path d="M35 76 C22 70, 17 58, 20 45 L28 46 C27 56, 31 63, 39 67 Z" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M31 68 L41 64 L40 80 L30 78 Z" fill="url(#shirtCh)" stroke="#4B2512" stroke-width="2.4"/>
+  <ellipse cx="23" cy="43" rx="5.5" ry="6.5" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.3"/>
+
+  <!-- Sandals -->
+  <path d="M37 184 Q45 180 51 186 L50 195 Q41 198 33 193 Q32 187 37 184 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M64 184 Q72 180 78 186 L77 195 Q68 198 60 193 Q59 187 64 184 Z" fill="#8C4B24" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Legs -->
+  <rect x="40" y="152" width="11" height="34" rx="4" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.4"/>
+  <rect x="64" y="152" width="11" height="34" rx="4" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.4"/>
+
+  <!-- Khaki shorts -->
+  <path d="M38 118 L77 118 L80 156 Q70 159 61 156 L58 139 L54 156 Q45 159 35 155 Z" fill="url(#shortsCh)" stroke="#4B2512" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Teal Kurta Shirt -->
+  <path d="M38 66 Q58 61 77 66 L80 121 Q58 126 35 121 Z" fill="url(#shirtCh)" stroke="#4B2512" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M49 64 L57.5 76 L66 64" fill="none" stroke="#FFF4D6" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="57.5" y1="76" x2="57.5" y2="92" stroke="#FFF4D6" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Left arm carrying milk pail -->
+  <path d="M74 65 L86 73 L84 85 L73 82 Z" fill="url(#shirtCh)" stroke="#4B2512" stroke-width="2.4"/>
+  <path d="M78 82 C85 90, 88 103, 85 114 L78 113 C79 103, 78 93, 73 87 Z" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.4"/>
+  <ellipse cx="82" cy="116" rx="5" ry="5.5" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.2"/>
+
+  <!-- Shiny Steel Milk Pail -->
+  <path d="M74 122 C74 114, 91 114, 91 122" fill="none" stroke="#4B2512" stroke-width="2.2"/>
+  <path d="M73 124 L92 124 L90 148 Q82.5 152 75 148 Z" fill="url(#steelCh)" stroke="#4B2512" stroke-width="2.3"/>
+  <ellipse cx="82.5" cy="124" rx="9.5" ry="2.5" fill="#EEF4FA" stroke="#4B2512" stroke-width="2"/>
+
+  <!-- Neck -->
+  <rect x="51" y="51" width="14" height="14" rx="5" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.3"/>
+
+  <!-- Ears -->
+  <ellipse cx="36" cy="36" rx="4.5" ry="6" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.3"/>
+  <ellipse cx="79" cy="36" rx="4.5" ry="6" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.3"/>
+
+  <!-- Head -->
+  <ellipse cx="57.5" cy="34" rx="20" ry="20.5" fill="url(#skinCh)" stroke="#4B2512" stroke-width="2.7"/>
+
+  <!-- Tousled Boyish Hair -->
+  <path d="M36 30 C36 12, 49 7, 60 8 C72 8, 81 16, 79 30 C74 23, 66 21, 58 23 C50 18, 43 23, 36 30 Z" fill="url(#hairCh)" stroke="#4B2512" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M51 9 Q57 4 64 9" fill="url(#hairCh)" stroke="#4B2512" stroke-width="2.2"/>
+
+  <!-- Eyebrows & Big Cheerful Eyes -->
+  <path d="M44 26 Q49 23 53 26" fill="none" stroke="#2D1D17" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M62 26 Q66 23 71 26" fill="none" stroke="#2D1D17" stroke-width="2.4" stroke-linecap="round"/>
+
+  <ellipse cx="48.5" cy="33" rx="3.6" ry="4.2" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="49.2" cy="33.5" r="2.3" fill="#2A140B"/>
+  <circle cx="50" cy="32.2" r="1" fill="#FFFFFF"/>
+
+  <ellipse cx="66.5" cy="33" rx="3.6" ry="4.2" fill="#FFFFFF" stroke="#4B2512" stroke-width="1.6"/>
+  <circle cx="67.2" cy="33.5" r="2.3" fill="#2A140B"/>
+  <circle cx="68" cy="32.2" r="1" fill="#FFFFFF"/>
+
+  <!-- Nose, cheeks & bright open grin -->
+  <ellipse cx="43" cy="39" rx="3.8" ry="2" fill="#E06666" opacity="0.45"/>
+  <ellipse cx="72" cy="39" rx="3.8" ry="2" fill="#E06666" opacity="0.45"/>
+  <path d="M57 34 Q60 38 56.5 39.5" fill="none" stroke="#8C4823" stroke-width="2" stroke-linecap="round"/>
+  <path d="M50 43 Q57.5 51 65 43 Z" fill="#FFFFFF" stroke="#4B2512" stroke-width="2" stroke-linejoin="round"/>
+</svg>

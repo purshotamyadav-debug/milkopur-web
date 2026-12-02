@@ -4,11 +4,12 @@ import {
   DAIRY_RECIPES,
   EXPANSION_ZONES,
   GRID_SIZE,
+  HOARDING_POS,
   SANJAY_QUOTES,
 } from "./config";
 import { gridToScreen, TILE_H, TILE_W, type CameraState } from "./iso";
 import { isTileUnlocked } from "./simulation";
-import { spriteAtlas, type SpriteKey } from "./sprites";
+import { getVisitorSpriteKey, spriteAtlas, type SpriteKey } from "./sprites";
 import type {
   Animal,
   Building,
@@ -927,18 +928,34 @@ function drawVisitor(
   if (!v) return;
   const { x, y } = gridToScreen(v.row, v.col, camera, w, h);
   const z = camera.zoom;
+  const spriteKey = getVisitorSpriteKey(v.name, v.avatarEmoji);
+  const footY = y + TILE_H * z * 0.72;
   const bob =
     v.phase === "waiting"
-      ? Math.sin(t * 3) * 1.5 * z
-      : Math.abs(Math.sin(t * 7)) * 3 * z;
+      ? Math.sin(t * 3) * 1.0 * z
+      : Math.abs(Math.sin(t * 7.5)) * 3.5 * z;
+  const walkLean = v.phase === "waiting" ? 1 : 1 + Math.sin(t * 7.5) * 0.04;
 
-  drawGroundShadow(ctx, x, y + 18 * z, 11 * z, 5 * z, 0.24);
-  ctx.save();
-  ctx.font = `${Math.round(28 * z)}px sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillText(v.avatarEmoji, x, y + 20 * z - bob);
-  ctx.restore();
+  drawGroundShadow(ctx, x, footY, 11 * z, 5 * z, 0.25);
+  const targetW = (spriteKey === "visitor_chotu" ? 27 : 31) * z;
+  const drew = drawSpriteAnchored(
+    ctx,
+    spriteKey,
+    x,
+    footY - bob,
+    targetW,
+    1 / walkLean,
+    walkLean
+  );
+
+  if (!drew) {
+    ctx.save();
+    ctx.font = `${Math.round(28 * z)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(v.avatarEmoji, x, footY - bob);
+    ctx.restore();
+  }
 
   if (v.phase === "waiting") {
     const reqEmoji =
@@ -950,7 +967,7 @@ function drawVisitor(
     drawBadgePill(
       ctx,
       x,
-      y - 18 * z,
+      y - 38 * z,
       `${reqEmoji}×${v.reqQty} → ₹${v.offerCoins}`,
       "#FFF9EE",
       "#3E2416",
@@ -1135,8 +1152,8 @@ function drawHighwayProps(
   const rTop = GRID_SIZE;
   ctx.save();
 
-  // Indian Yellow-and-White Highway Milestone Marker near Dairy Gate
-  const ms = gridToScreen(rTop + 0.25, 14.8, camera, w, h);
+  // Indian Yellow-and-White Highway Milestone Marker on roadside verge near Dairy Gate
+  const ms = gridToScreen(rTop - 0.18, 14.8, camera, w, h);
   ctx.fillStyle = "#FFF9EE";
   ctx.strokeStyle = "#3E2416";
   ctx.lineWidth = 1.6;
@@ -1192,7 +1209,7 @@ function drawHoarding(
   h: number,
   opts: RenderOptions
 ) {
-  const { x, y } = gridToScreen(GRID_SIZE + 0.25, 6.2, camera, w, h);
+  const { x, y } = gridToScreen(HOARDING_POS.row, HOARDING_POS.col, camera, w, h);
   const z = camera.zoom;
   const boardW = 172 * z;
   const boardH = 98 * z;

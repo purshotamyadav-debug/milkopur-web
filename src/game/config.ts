@@ -10,6 +10,7 @@ import type {
 } from "./types";
 
 export const GRID_SIZE = 24;
+export const HOARDING_POS = { row: GRID_SIZE - 2.4, col: 4.2 }; // row 21.6, col 4.2 — grass verge cleanly beside highway
 export const SAVE_KEY = "milkopur_kapila_v6";
 export const MILK_CYCLE_SEC = 15;
 export const BREED_BASE_SEC = 18;

@@ -7,7 +7,7 @@ import {
   MAX_CRAFT_QUEUE,
 } from "../game/config";
 import { computeMilkOutput, hasNearbyNeem } from "../game/simulation";
-import type { SpriteKey } from "../game/sprites";
+import { getVisitorSpritePath, type SpriteKey } from "../game/sprites";
 import type {
   Building,
   CropId,
@@ -113,8 +113,13 @@ export function RadialMenu({
       <div className="radial-anchor" style={{ left: cx, top: cy }}>
         <div className="visitor-bubble-card">
           <div className="card-row">
-            <strong>
-              {visitor.avatarEmoji} {state.lang === "hi" ? visitor.nameHi : visitor.name}
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <img
+                src={getVisitorSpritePath(visitor.name, visitor.avatarEmoji)}
+                alt={visitor.name}
+                style={{ width: 28, height: 46, objectFit: "contain" }}
+              />
+              <span>{state.lang === "hi" ? visitor.nameHi : visitor.name}</span>
             </strong>
             <button type="button" className="hud-btn" onClick={onClose}>
               ✕
