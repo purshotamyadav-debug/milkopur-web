@@ -75,9 +75,9 @@ import type {
 } from "./game/types";
 
 const DEFAULT_CAMERA: CameraState = {
-  offsetX: 170,
-  offsetY: -195,
-  zoom: 0.84,
+  offsetX: 90,
+  offsetY: -175,
+  zoom: 0.68,
 };
 
 export function App() {
@@ -399,7 +399,7 @@ export function App() {
 
     // 1. Screen-space hit check for Highway Hoarding Billboard
     if (!buildModeType && !moveMode) {
-      const hPos = gridToScreen(GRID_SIZE + 0.25, 6.8, cameraRef.current, vpW, vpH);
+      const hPos = gridToScreen(GRID_SIZE + 0.25, 6.2, cameraRef.current, vpW, vpH);
       if (
         Math.abs(sx - hPos.x) <= 95 * z &&
         sy >= hPos.y - 148 * z &&
@@ -412,8 +412,8 @@ export function App() {
 
       // 2. Screen-space hit check for Real Sanjay Dutt Ambassador
       const depot = stateRef.current.buildings.find((b) => b.type === "feed_depot");
-      const ar = (depot ? depot.row : 9) + 0.95;
-      const ac = (depot ? depot.col : 13) + 0.78;
+      const ar = (depot ? depot.row : 10) + 2.15;
+      const ac = (depot ? depot.col : 18) - 0.55;
       const aPos = gridToScreen(ar, ac, cameraRef.current, vpW, vpH);
       if (
         Math.abs(sx - aPos.x) <= 38 * z &&
@@ -451,8 +451,8 @@ export function App() {
 
     if (
       stateRef.current.milkVan.phase === "arrived_reward" &&
-      row >= 18 &&
-      col >= 11
+      row >= 22 &&
+      col >= 15
     ) {
       applyAction((s) => collectVanReward(s));
       return;
@@ -498,7 +498,7 @@ export function App() {
       const hasBuilding = stateRef.current.buildings.some(
         (b) => b.row === row && b.col === col
       );
-      if (!hasBuilding || (row === 10 && col === 9)) {
+      if (!hasBuilding || (row === 11 && col === 10)) {
         setSelectedBuildingId(null);
         setVisitorOpen(true);
         return;
@@ -590,7 +590,7 @@ export function App() {
     : null;
 
   function adjustZoom(delta: number) {
-    const nextZoom = Math.min(1.75, Math.max(0.42, cameraRef.current.zoom + delta));
+    const nextZoom = Math.min(1.75, Math.max(0.36, cameraRef.current.zoom + delta));
     cameraRef.current = { ...cameraRef.current, zoom: nextZoom };
   }
 
@@ -671,8 +671,8 @@ export function App() {
           } else if (panRef.current.moved) {
             cameraRef.current = {
               ...cameraRef.current,
-              offsetX: Math.max(-1200, Math.min(1200, panRef.current.origOffsetX + dx)),
-              offsetY: Math.max(-950, Math.min(950, panRef.current.origOffsetY + dy)),
+              offsetX: Math.max(-1450, Math.min(1450, panRef.current.origOffsetX + dx)),
+              offsetY: Math.max(-1150, Math.min(1150, panRef.current.origOffsetY + dy)),
             };
           }
         }}

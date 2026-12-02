@@ -169,7 +169,7 @@ function drawPond(
   h: number,
   t: number
 ) {
-  const { x, y } = gridToScreen(14.5, -1.8, camera, w, h);
+  const { x, y } = gridToScreen(17.5, -1.8, camera, w, h);
   const z = camera.zoom;
   ctx.save();
   ctx.translate(x, y);
@@ -869,8 +869,8 @@ function drawBrandAmbassador(
   customImg: HTMLImageElement | null
 ) {
   const depot = state.buildings.find((b) => b.type === "feed_depot");
-  const ar = (depot ? depot.row : 9) + 0.95;
-  const ac = (depot ? depot.col : 13) + 0.78;
+  const ar = (depot ? depot.row : 10) + 2.15;
+  const ac = (depot ? depot.col : 18) - 0.55;
   const { x, y } = gridToScreen(ar, ac, camera, w, h);
   const z = camera.zoom;
 
@@ -919,12 +919,12 @@ function drawBrandAmbassador(
     ctx.fill();
   }
 
-  drawSign(ctx, x, topY - 10 * z, "⭐ Sanjay Dutt · Kapila", "#1D56B8", "#FFD166");
+  drawSign(ctx, x, footY + 15 * z, "⭐ Sanjay Dutt · Kapila", "#1D56B8", "#FFD166");
   if (state.ambassadorGiftCooldownSec <= 0) {
     drawBadgePill(
       ctx,
       x,
-      topY - 30 * z,
+      topY - 16 * z,
       "🎁 Tap Sanjay: Free Bag!",
       "#FFD166",
       "#3E2416",
@@ -933,7 +933,7 @@ function drawBrandAmbassador(
   } else {
     const q = SANJAY_QUOTES[Math.floor(t / 4.5) % SANJAY_QUOTES.length];
     const line = state.lang === "hi" ? q.hi : q.en;
-    drawSign(ctx, x, topY - 29 * z, line, "#FFF9EE", "#1D56B8");
+    drawSign(ctx, x, topY - 15 * z, line, "#FFF9EE", "#1D56B8");
   }
 }
 
@@ -1022,25 +1022,38 @@ function drawHighway(
     ctx.stroke();
   }
 
+  ctx.restore();
+}
+
+function drawHighwayProps(
+  ctx: CanvasRenderingContext2D,
+  camera: CameraState,
+  w: number,
+  h: number
+) {
+  const z = camera.zoom;
+  const rTop = GRID_SIZE;
+  ctx.save();
+
   // Indian Yellow-and-White Highway Milestone Marker near Dairy Gate
-  const ms = gridToScreen(rTop + 0.16, 12.6, camera, w, h);
+  const ms = gridToScreen(rTop + 0.25, 14.8, camera, w, h);
   ctx.fillStyle = "#FFF9EE";
   ctx.strokeStyle = "#3E2416";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.roundRect(ms.x - 14 * z, ms.y - 14 * z, 28 * z, 22 * z, [8 * z, 8 * z, 2, 2]);
+  ctx.roundRect(ms.x - 22 * z, ms.y - 16 * z, 44 * z, 24 * z, [8 * z, 8 * z, 2, 2]);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#FFD166";
-  ctx.fillRect(ms.x - 13 * z, ms.y - 13 * z, 26 * z, 9 * z);
+  ctx.fillRect(ms.x - 21 * z, ms.y - 15 * z, 42 * z, 9 * z);
   ctx.fillStyle = "#3E2416";
-  ctx.font = `800 ${Math.max(7, Math.round(7 * z))}px sans-serif`;
+  ctx.font = `800 ${Math.max(7, Math.round(7.5 * z))}px sans-serif`;
   ctx.textAlign = "center";
   ctx.fillText("MILKOPUR", ms.x, ms.y + 4 * z);
 
-  // Kapila Milkomore Village Welcome Arch straddling the highway entrance (col ~ 9.8)
-  const archL = gridToScreen(rTop - 0.05, 8.9, camera, w, h);
-  const archR = gridToScreen(rTop - 0.05, 11.1, camera, w, h);
+  // Kapila Milkomore Village Welcome Arch straddling the highway entrance (col ~ 11.8)
+  const archL = gridToScreen(rTop - 0.02, 10.7, camera, w, h);
+  const archR = gridToScreen(rTop - 0.02, 12.9, camera, w, h);
   const midX = (archL.x + archR.x) / 2;
   const midY = (archL.y + archR.y) / 2;
   const archTopY = midY - 56 * z;
@@ -1054,19 +1067,21 @@ function drawHighway(
   ctx.lineTo(archR.x, archR.y - 54 * z);
   ctx.stroke();
 
+  const archText = "MILKOPUR · KAPILA MILKOMORE";
+  ctx.font = `900 ${Math.max(8, Math.round(9.5 * z))}px 'Trebuchet MS', sans-serif`;
+  const archBoardW = Math.max(150 * z, ctx.measureText(archText).width + 24);
   ctx.fillStyle = "#1D56B8";
   ctx.strokeStyle = "#FFD166";
   ctx.lineWidth = 2.4 * z;
   ctx.beginPath();
-  ctx.roundRect(midX - 68 * z, archTopY - 14 * z, 136 * z, 22 * z, 8 * z);
+  ctx.roundRect(midX - archBoardW / 2, archTopY - 14 * z, archBoardW, 24 * z, 8 * z);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = "#FFD166";
-  ctx.font = `900 ${Math.max(8, Math.round(9.5 * z))}px 'Trebuchet MS', sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("MILKOPUR · KAPILA MILKOMORE", midX, archTopY - 3 * z);
+  ctx.fillText(archText, midX, archTopY - 2 * z);
   ctx.restore();
 }
 
@@ -1077,7 +1092,7 @@ function drawHoarding(
   h: number,
   opts: RenderOptions
 ) {
-  const { x, y } = gridToScreen(GRID_SIZE + 0.25, 6.8, camera, w, h);
+  const { x, y } = gridToScreen(GRID_SIZE + 0.25, 6.2, camera, w, h);
   const z = camera.zoom;
   const boardW = 172 * z;
   const boardH = 98 * z;
@@ -1245,8 +1260,8 @@ function drawMilkVan(
   const vanRow = GRID_SIZE + 0.75;
   const vanCol =
     state.milkVan.phase === "departing"
-      ? 14.2 - state.milkVan.progress * 17
-      : 14.2;
+      ? 18.2 - state.milkVan.progress * 21
+      : 18.2;
   const { x, y } = gridToScreen(vanRow, vanCol, camera, w, h);
   const z = camera.zoom;
   const vy = y + 26 * z;
@@ -1391,16 +1406,16 @@ export function renderWorld(
     }
   }
 
-  // Decorative forest trees bordering outer 20x20 perimeter
+  // Decorative forest trees bordering outer 24x24 perimeter
   for (const [tr, tc, seed] of [
-    [-1.4, 2.5, 1],
-    [-1.4, 8.5, 2],
-    [-1.4, 15.5, 3],
-    [3.5, -1.4, 4],
-    [10.5, -1.4, 5],
-    [17.5, -1.4, 6],
-    [4.5, 20.8, 7],
-    [13.5, 20.8, 8],
+    [-1.4, 3.0, 1],
+    [-1.4, 10.5, 2],
+    [-1.4, 18.5, 3],
+    [4.0, -1.4, 4],
+    [12.0, -1.4, 5],
+    [20.5, -1.4, 6],
+    [5.0, 24.8, 7],
+    [15.5, 24.8, 8],
   ]) {
     const tp = gridToScreen(tr, tc, camera, width, height);
     drawDecorTree(ctx, tp.x, tp.y + th * 0.5, camera.zoom * 0.92, opts.timeSec, seed);
@@ -1412,7 +1427,7 @@ export function renderWorld(
   const helperDepth = state.helper.hired ? state.helper.row + state.helper.col : 999;
   const visitorDepth = state.visitor ? state.visitor.row + state.visitor.col : 999;
   const depot = state.buildings.find((b) => b.type === "feed_depot");
-  const ambDepth = (depot ? depot.row : 9) + 0.95 + ((depot ? depot.col : 13) + 0.78);
+  const ambDepth = (depot ? depot.row : 10) + 2.15 + ((depot ? depot.col : 18) - 0.55);
   let farmerDrawn = false;
   let helperDrawn = false;
   let visitorDrawn = false;
@@ -1484,6 +1499,7 @@ export function renderWorld(
     );
   }
 
+  drawHighwayProps(ctx, camera, width, height);
   drawHoarding(ctx, camera, width, height, opts);
   drawMilkVan(ctx, state, camera, width, height, opts.timeSec);
 

@@ -9,8 +9,8 @@ import type {
   Lang,
 } from "./types";
 
-export const GRID_SIZE = 20;
-export const SAVE_KEY = "milkopur_kapila_v5";
+export const GRID_SIZE = 24;
+export const SAVE_KEY = "milkopur_kapila_v6";
 export const MILK_CYCLE_SEC = 15;
 export const BREED_BASE_SEC = 18;
 export const BREED_BOOST_SEC = 11;
@@ -24,9 +24,9 @@ export const AMBASSADOR_GIFT_COOLDOWN_SEC = 90;
 
 export const CORE_BOUNDS = {
   minRow: 8,
-  maxRow: 19,
+  maxRow: 23,
   minCol: 4,
-  maxCol: 15,
+  maxCol: 19,
 };
 
 export interface ExpansionZoneConfig {
@@ -49,12 +49,12 @@ export const EXPANSION_ZONES: ExpansionZoneConfig[] = [
     name: "West Meadow",
     nameHi: "पश्चिमी चरागाह",
     minRow: 8,
-    maxRow: 19,
+    maxRow: 23,
     minCol: 0,
     maxCol: 3,
     cost: 800,
     xp: 80,
-    centerRow: 13.5,
+    centerRow: 15.5,
     centerCol: 1.5,
   },
   {
@@ -62,13 +62,13 @@ export const EXPANSION_ZONES: ExpansionZoneConfig[] = [
     name: "East Pasture",
     nameHi: "पूर्वी चरागाह",
     minRow: 8,
-    maxRow: 19,
-    minCol: 16,
-    maxCol: 19,
+    maxRow: 23,
+    minCol: 20,
+    maxCol: 23,
     cost: 900,
     xp: 90,
-    centerRow: 13.5,
-    centerCol: 17.5,
+    centerRow: 15.5,
+    centerCol: 21.5,
   },
   {
     id: "north_west",
@@ -77,11 +77,11 @@ export const EXPANSION_ZONES: ExpansionZoneConfig[] = [
     minRow: 0,
     maxRow: 7,
     minCol: 0,
-    maxCol: 9,
+    maxCol: 11,
     cost: 1200,
     xp: 120,
-    centerRow: 3.5,
-    centerCol: 4.5,
+    centerRow: 6.2,
+    centerCol: 9.0,
   },
   {
     id: "north_east",
@@ -89,12 +89,12 @@ export const EXPANSION_ZONES: ExpansionZoneConfig[] = [
     nameHi: "विशाल डेयरी एस्टेट",
     minRow: 0,
     maxRow: 7,
-    minCol: 10,
-    maxCol: 19,
+    minCol: 12,
+    maxCol: 23,
     cost: 1400,
     xp: 150,
     centerRow: 3.5,
-    centerCol: 14.5,
+    centerCol: 17.5,
   },
 ];
 

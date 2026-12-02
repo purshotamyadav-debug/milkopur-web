@@ -174,10 +174,10 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
 
   it("Moving buildings and clearing obstacles work cleanly", () => {
     let state = createInitialGameState();
-    const moved = moveBuilding(state, "b_neem_1", 10, 6);
+    const moved = moveBuilding(state, "b_neem_1", 12, 5);
     expect(moved.ok).toBe(true);
     state = moved.state;
-    expect(state.buildings.find((b) => b.id === "b_neem_1")?.row).toBe(10);
+    expect(state.buildings.find((b) => b.id === "b_neem_1")?.row).toBe(12);
 
     const cleared = clearObstacle(state, "obs_1");
     expect(cleared.ok).toBe(true);
@@ -203,10 +203,10 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
 
   it("Breeding + 2x Milkomore Calf Starter + graduation yields a Champion adult", () => {
     let state = createInitialGameState();
-    const shedRes = placeBuilding(state, "shed", 10, 10);
+    const shedRes = placeBuilding(state, "shed", 11, 12);
     expect(shedRes.ok).toBe(true);
     state = shedRes.state;
-    const newShed = state.buildings.find((b) => b.row === 10 && b.col === 10)!;
+    const newShed = state.buildings.find((b) => b.row === 11 && b.col === 12)!;
 
     const breedRes = startBreeding(state, "b_nursery_1", "gir", true);
     expect(breedRes.ok).toBe(true);
@@ -237,8 +237,8 @@ describe("Milkopur by Kapila Milkomore full Hay Day simulation", () => {
     expect(fed.ok).toBe(true);
     expect(fed.state.feeds.milkomore_6000).toBe(1);
 
-    const shed2 = placeBuilding(fed.state, "shed", 10, 11).state;
-    const newShed = shed2.buildings.find((b) => b.row === 10 && b.col === 11)!;
+    const shed2 = placeBuilding(fed.state, "shed", 11, 13).state;
+    const newShed = shed2.buildings.find((b) => b.row === 11 && b.col === 13)!;
     const bought = buyAnimal(shed2, "hf", newShed.id);
     expect(bought.ok).toBe(true);
     expect(bought.state.animals.some((a) => a.breed === "hf")).toBe(true);

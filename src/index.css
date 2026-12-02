@@ -185,7 +185,7 @@ body,
 
 .toast-banner {
   position: absolute;
-  top: 66px;
+  top: 102px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(62, 36, 22, 0.93);

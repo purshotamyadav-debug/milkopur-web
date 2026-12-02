@@ -444,8 +444,8 @@ function spawnVisitor(state: GameState): FarmVisitor {
   return {
     id: `vis_${state.nextId++}`,
     ...cast,
-    row: 19.4,
-    col: 9.2,
+    row: 23.4,
+    col: 10.2,
     phase: "walking_in",
     reqKind,
     reqId,
@@ -501,7 +501,7 @@ function mkStatic(
 export function createInitialGameState(): GameState {
   const now = Date.now();
   return {
-    version: 5,
+    version: 6,
     coins: 1200,
     xp: 20,
     level: 1,
@@ -534,40 +534,42 @@ export function createInitialGameState(): GameState {
     craftQueue: [],
     readyCrafts: [],
     buildings: [
-      mkStatic("b_farmhouse", "farmhouse", 9, 9, now),
-      mkStatic("b_silo", "silo", 9, 7, now),
-      mkStatic("b_barn", "barn", 9, 11, now),
-      mkStatic("b_feed_depot", "feed_depot", 9, 13, now),
-      mkStatic("b_order_board", "order_board", 16, 13, now),
-      mkStatic("b_dairy_center", "dairy_center", 17, 14, now),
-      mkStatic("b_roadside_shop", "roadside_shop", 19, 10, now),
-      mkStatic("b_shed_1", "shed", 12, 8, now),
-      mkStatic("b_kitchen_1", "dairy_kitchen", 14, 12, now),
-      mkStatic("b_nursery_1", "calf_nursery", 15, 10, now),
-      mkStatic("b_neem_1", "neem_tree", 11, 6, now),
-      // 6 Farm Crop Plots in a 2x3 Hay Day grid
-      mkPlot("b_plot_1", 13, 6, "chara", 1, true, now),
-      mkPlot("b_plot_2", 13, 7, "chara", 1, true, now),
-      mkPlot("b_plot_3", 14, 6, "wheat", 1, true, now),
-      mkPlot("b_plot_4", 14, 7, "maize", 0.55, false, now),
-      mkPlot("b_plot_5", 15, 6, null, 0, false, now),
-      mkPlot("b_plot_6", 15, 7, null, 0, false, now),
-      // Core clearable obstacles
+      mkStatic("b_silo", "silo", 9, 6, now),
+      mkStatic("b_farmhouse", "farmhouse", 9, 10, now),
+      mkStatic("b_barn", "barn", 9, 14, now),
+      mkStatic("b_feed_depot", "feed_depot", 10, 18, now),
+      mkStatic("b_neem_1", "neem_tree", 13, 5, now),
+      // 6 Farm Crop Plots in a neat 3x2 grid spaced cleanly on the West side
+      mkPlot("b_plot_1", 15, 5, "chara", 1, true, now),
+      mkPlot("b_plot_2", 15, 6, "chara", 1, true, now),
+      mkPlot("b_plot_3", 16, 5, "wheat", 1, true, now),
+      mkPlot("b_plot_4", 16, 6, "maize", 0.55, false, now),
+      mkPlot("b_plot_5", 17, 5, null, 0, false, now),
+      mkPlot("b_plot_6", 17, 6, null, 0, false, now),
+      // Central Livestock & Production Yards (3-5 tiles apart)
+      mkStatic("b_shed_1", "shed", 14, 10, now),
+      mkStatic("b_nursery_1", "calf_nursery", 18, 10, now),
+      mkStatic("b_kitchen_1", "dairy_kitchen", 15, 14, now),
+      // Highway Roadside Commerce Buildings spaced cleanly apart
+      mkStatic("b_roadside_shop", "roadside_shop", 22, 9, now),
+      mkStatic("b_order_board", "order_board", 20, 15, now),
+      mkStatic("b_dairy_center", "dairy_center", 21, 18, now),
+      // Core clearable obstacles around starter meadow perimeter
       mkStatic("obs_1", "obstacle_bush", 8, 5, now),
-      mkStatic("obs_2", "obstacle_bush", 10, 4, now),
-      mkStatic("obs_3", "obstacle_rock", 13, 4, now),
-      mkStatic("obs_4", "obstacle_bush", 18, 5, now),
-      mkStatic("obs_5", "obstacle_rock", 19, 7, now),
-      mkStatic("obs_6", "obstacle_bush", 8, 15, now),
+      mkStatic("obs_2", "obstacle_bush", 11, 4, now),
+      mkStatic("obs_3", "obstacle_rock", 19, 4, now),
+      mkStatic("obs_4", "obstacle_bush", 22, 5, now),
+      mkStatic("obs_5", "obstacle_rock", 8, 19, now),
+      mkStatic("obs_6", "obstacle_bush", 15, 19, now),
       // Scenic wild obstacles inside locked expansion zones
-      mkStatic("obs_exp_1", "obstacle_bush", 10, 1, now),
-      mkStatic("obs_exp_2", "obstacle_rock", 15, 2, now),
-      mkStatic("obs_exp_3", "obstacle_bush", 11, 17, now),
-      mkStatic("obs_exp_4", "obstacle_rock", 16, 18, now),
-      mkStatic("obs_exp_5", "obstacle_bush", 2, 2, now),
-      mkStatic("obs_exp_6", "obstacle_rock", 5, 6, now),
-      mkStatic("obs_exp_7", "obstacle_bush", 2, 13, now),
-      mkStatic("obs_exp_8", "obstacle_rock", 5, 17, now),
+      mkStatic("obs_exp_1", "obstacle_bush", 11, 1, now),
+      mkStatic("obs_exp_2", "obstacle_rock", 18, 2, now),
+      mkStatic("obs_exp_3", "obstacle_bush", 12, 21, now),
+      mkStatic("obs_exp_4", "obstacle_rock", 19, 22, now),
+      mkStatic("obs_exp_5", "obstacle_bush", 2, 3, now),
+      mkStatic("obs_exp_6", "obstacle_rock", 5, 8, now),
+      mkStatic("obs_exp_7", "obstacle_bush", 2, 16, now),
+      mkStatic("obs_exp_8", "obstacle_rock", 5, 20, now),
     ],
     animals: [
       {
@@ -631,8 +633,8 @@ export function createInitialGameState(): GameState {
       name: "Chacha Ji",
       nameHi: "चाचा जी",
       avatarEmoji: "👴",
-      row: 12.5,
-      col: 9.2,
+      row: 14.5,
+      col: 10.2,
       phase: "walking_in",
       reqKind: "crop",
       reqId: "chara",
@@ -662,10 +664,10 @@ export function createInitialGameState(): GameState {
     flyingIcons: [],
     particles: [],
     farmer: {
-      row: 11,
-      col: 9,
-      targetRow: 11,
-      targetCol: 9,
+      row: 12,
+      col: 10,
+      targetRow: 12,
+      targetCol: 10,
       actionLabel: "",
       actionTimer: 0,
     },
@@ -675,10 +677,10 @@ export function createInitialGameState(): GameState {
       autoMilk: true,
       autoFeed: true,
       preferredFeed: "smart_best",
-      row: 10.2,
-      col: 9.5,
-      targetRow: 10.2,
-      targetCol: 9.5,
+      row: 12.2,
+      col: 11.4,
+      targetRow: 12.2,
+      targetCol: 11.4,
       targetShedId: null,
       taskKind: "idle",
       workCooldownSec: 0,
@@ -708,7 +710,7 @@ export function loadGameState(): GameState {
     const parsed = JSON.parse(raw) as Partial<GameState>;
     if (
       !parsed ||
-      parsed.version !== 5 ||
+      parsed.version !== 6 ||
       !Array.isArray(parsed.buildings) ||
       !Array.isArray(parsed.animals)
     ) {
@@ -778,11 +780,11 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
     if (s.weather === "sunny") {
       s.weather = "heatwave";
       s.weatherTimerSec = HEATWAVE_DURATION_SEC;
-      pushPopup(s, 9, 9, "☀️ Summer Heatwave!", "#FF8C42");
+      pushPopup(s, 9, 10, "☀️ Summer Heatwave!", "#FF8C42");
     } else {
       s.weather = "sunny";
       s.weatherTimerSec = SUNNY_DURATION_SEC;
-      pushPopup(s, 9, 9, "🌤️ Pleasant Weather", "#4EA832");
+      pushPopup(s, 9, 10, "🌤️ Pleasant Weather", "#4EA832");
     }
   }
 
@@ -847,12 +849,12 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
   // Farm Visitor lifecycle
   if (s.visitor) {
     if (s.visitor.phase === "walking_in") {
-      const dr = 10.2 - s.visitor.row;
-      const dc = 9.2 - s.visitor.col;
+      const dr = 10.8 - s.visitor.row;
+      const dc = 10.2 - s.visitor.col;
       const dist = Math.hypot(dr, dc);
       if (dist <= 0.08) {
-        s.visitor.row = 10.2;
-        s.visitor.col = 9.2;
+        s.visitor.row = 10.8;
+        s.visitor.col = 10.2;
         s.visitor.phase = "waiting";
       } else {
         const step = Math.min(dist, dt * 2.5);
@@ -860,8 +862,8 @@ export function tickSimulation(prev: GameState, rawDtSec: number): GameState {
         s.visitor.col += (dc / dist) * step;
       }
     } else if (s.visitor.phase === "walking_out") {
-      const dr = 20.2 - s.visitor.row;
-      const dc = 9.2 - s.visitor.col;
+      const dr = 24.2 - s.visitor.row;
+      const dc = 10.2 - s.visitor.col;
       const dist = Math.hypot(dr, dc);
       if (dist <= 0.1) {
         s.visitor = null;
@@ -1793,8 +1795,8 @@ export function claimAmbassadorGift(prev: GameState): ActionResult {
   const leveledUp = addXp(s, 25);
 
   const depot = s.buildings.find((b) => b.type === "feed_depot");
-  const pr = depot ? depot.row + 0.95 : 10;
-  const pc = depot ? depot.col + 0.78 : 13.8;
+  const pr = depot ? depot.row + 2.15 : 12.15;
+  const pc = depot ? depot.col - 0.55 : 17.45;
   pushPopup(
     s,
     pr,
@@ -2412,17 +2414,17 @@ export function hireHelper(prev: GameState): ActionResult {
     ...s.helper,
     hired: true,
     level: 1,
-    row: 10.2,
-    col: 9.5,
-    targetRow: 10.2,
-    targetCol: 9.5,
+    row: 12.2,
+    col: 11.4,
+    targetRow: 12.2,
+    targetCol: 11.4,
     taskKind: "idle",
     workCooldownSec: 0,
     statusText: "Ready",
   };
   const leveledUp = addXp(s, 35);
-  pushPopup(s, 10.2, 9.5, "👷 Raju Hired!", "#FFD166");
-  pushParticles(s, 10.2, 9.5, "sparkle", "#1D56B8", 10);
+  pushPopup(s, 12.2, 11.4, "👷 Raju Hired!", "#FFD166");
+  pushParticles(s, 12.2, 11.4, "sparkle", "#1D56B8", 10);
   return { state: s, ok: true, sound: leveledUp ? "levelup" : "calf" };
 }
 
